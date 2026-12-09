@@ -1,0 +1,96 @@
+time,node,completed_tasks
+06:37:42,Master,0
+06:37:42,Worker 1,0
+06:37:42,Worker 3,0
+06:37:42,Worker 4,0
+06:37:42,Worker 2,0
+06:38:43,Master,0
+06:38:43,Worker 1,0
+06:38:43,Worker 3,0
+06:38:43,Worker 4,0
+06:38:43,Worker 2,1
+06:39:43,Master,0
+06:39:43,Worker 1,1
+06:39:43,Worker 3,2
+06:39:43,Worker 4,2
+06:39:43,Worker 2,3
+06:40:43,Master,0
+06:40:43,Worker 1,2
+06:40:43,Worker 3,2
+06:40:43,Worker 4,4
+06:40:43,Worker 2,5
+06:41:43,Master,0
+06:41:43,Worker 1,4
+06:41:43,Worker 3,4
+06:41:43,Worker 4,6
+06:41:43,Worker 2,6
+06:42:43,Master,0
+06:42:43,Worker 1,6
+06:42:43,Worker 3,6
+06:42:43,Worker 4,7
+06:42:43,Worker 2,8
+06:43:43,Master,0
+06:43:43,Worker 1,8
+06:43:43,Worker 3,6
+06:43:43,Worker 4,9
+06:43:43,Worker 2,10
+06:44:43,Master,0
+06:44:43,Worker 1,10
+06:44:43,Worker 3,8
+06:44:43,Worker 4,10
+06:44:43,Worker 2,11
+06:45:43,Master,0
+06:45:43,Worker 1,12
+06:45:43,Worker 3,10
+06:45:43,Worker 4,12
+06:45:43,Worker 2,13
+06:46:44,Master,0
+06:46:44,Worker 1,63
+06:46:44,Worker 3,30
+06:46:44,Worker 4,25
+06:46:44,Worker 2,48
+06:47:44,Master,0
+06:47:44,Worker 1,101
+06:47:44,Worker 3,69
+06:47:44,Worker 4,54
+06:47:44,Worker 2,89
+06:48:44,Master,0
+06:48:44,Worker 1,136
+06:48:44,Worker 3,104
+06:48:44,Worker 4,82
+06:48:44,Worker 2,121
+06:49:44,Master,0
+06:49:44,Worker 1,180
+06:49:44,Worker 3,157
+06:49:44,Worker 4,125
+06:49:44,Worker 2,162
+06:50:44,Master,0
+06:50:44,Worker 1,194
+06:50:44,Worker 3,170
+06:50:44,Worker 4,139
+06:50:44,Worker 2,175
+06:51:44,Master,0
+06:51:44,Worker 1,211
+06:51:44,Worker 3,189
+06:51:44,Worker 4,156
+06:51:44,Worker 2,194
+06:52:44,Master,0
+06:52:44,Worker 1,252
+06:52:44,Worker 3,222
+06:52:44,Worker 4,198
+06:52:44,Worker 2,234
+06:53:44,Master,0
+06:53:44,Worker 1,280
+06:53:44,Worker 3,245
+06:53:44,Worker 4,225
+06:53:44,Worker 2,257
+06:54:44,Master,0
+06:54:44,Worker 1,292
+06:54:44,Worker 3,265
+06:54:44,Worker 4,245
+06:54:44,Worker 2,276
+06:55:44,Master,0
+06:55:44,Worker 1,342
+06:55:44,Worker 3,308
+06:55:44,Worker 4,290
+06:55:44,Worker 2,325

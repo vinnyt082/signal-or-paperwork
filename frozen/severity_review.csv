@@ -1,0 +1,17 @@
+batch,sample,reviewed,category,count,share_pct,ci95_low_pct,ci95_high_pct
+1,random flags (scores 0.50-1.00),50,harm,27,54.0,40.4,67.0
+1,random flags (scores 0.50-1.00),50,harm: serious,6,12.0,5.6,23.8
+1,random flags (scores 0.50-1.00),50,harm: minor,21,42.0,29.4,55.8
+1,random flags (scores 0.50-1.00),50,procedure,10,20.0,11.2,33.0
+1,random flags (scores 0.50-1.00),50,harm or procedure,37,74.0,60.4,84.1
+1,random flags (scores 0.50-1.00),50,none,8,16.0,8.3,28.5
+1,random flags (scores 0.50-1.00),50,unclear,5,10.0,4.3,21.4
+1,random flags (scores 0.50-1.00),50,agreed with draft,42,84.0,,
+2,200 top-scoring flags (scores >= 0.9999),50,harm,28,56.0,42.3,68.8
+2,200 top-scoring flags (scores >= 0.9999),50,harm: serious,20,40.0,27.6,53.8
+2,200 top-scoring flags (scores >= 0.9999),50,harm: minor,8,16.0,8.3,28.5
+2,200 top-scoring flags (scores >= 0.9999),50,procedure,10,20.0,11.2,33.0
+2,200 top-scoring flags (scores >= 0.9999),50,harm or procedure,38,76.0,62.6,85.7
+2,200 top-scoring flags (scores >= 0.9999),50,none,7,14.0,7.0,26.2
+2,200 top-scoring flags (scores >= 0.9999),50,unclear,5,10.0,4.3,21.4
+2,200 top-scoring flags (scores >= 0.9999),50,agreed with draft,41,82.0,,

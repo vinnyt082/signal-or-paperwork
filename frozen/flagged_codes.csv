@@ -1,0 +1,633 @@
+product_code,device_name,flags,reports,deaths,in_explorer
+BRY,"Cabinet, Table And Tray, Anesthesia",17,63102,6,True
+BSB,"Warmer, Blood, Non-Electromagnetic Radiation",2,192,0,False
+BSO,"Catheter, Conduction, Anesthetic",6,648,0,False
+BSY,"Catheters, Suction, Tracheobronchial",8,680,0,False
+BSZ,"Gas-Machine, Anesthesia",16,4755,8,False
+BTA,"Pump, Portable, Aspiration (Manual Or Powered)",2,347,1,False
+BTI,"Compressor, Air, Portable",18,4948,1,False
+BTL,"Ventilator, Emergency, Powered (Resuscitator)",1,145,0,False
+BTO,"Tube, Tracheostomy (W/Wo Connector)",2,412,1,False
+BTR,"Tube, Tracheal (W/Wo Connector)",4,769,4,False
+BTT,"Humidifier, Respiratory Gas, (Direct Patient Interface)",14,4783,5,False
+BZD,"Ventilator, Non-Continuous (Respirator)",20,125026,824,True
+BZO,"Set, Tubing And Support, Ventilator (W Harness)",1,56,0,False
+CAD,"Vaporizer, Anesthesia, Non-Heated",11,2631,0,False
+CAF,Nebulizer (Direct Patient Interface),6,707,0,False
+CAI,"Circuit, Breathing (W Connector, Adaptor, Y Piece)",3,311,0,False
+CAK,"Microfilter, Blood Transfusion",2,316,0,False
+CAN,"Regulator, Pressure, Gas Cylinder",2,236,0,False
+CAW,"Generator, Oxygen, Portable",29,40987,59,True
+CAZ,Anesthesia Conduction Kit,4,416,0,False
+CBK,"Ventilator, Continuous, Facility Use",16,16903,114,False
+CCK,"Analyzer, Gas, Carbon-Dioxide, Gaseous-Phase",12,3910,1,False
+CCW,"Laryngoscope, Rigid",15,2120,7,False
+CCX,"Support, Patient Position",8,549,0,False
+CDP,"Radioimmunoassay, Total Triiodothyronine",3,259,0,False
+CDQ,"Urease And Glutamic Dehydrogenase, Urea Nitrogen",1,164,0,False
+CEW,"Radioimmunoassay, Parathyroid Hormone",3,210,0,False
+CGA,"Glucose Oxidase, Glucose",5,1112,0,False
+CGS,"Nad Reduction/Nadh Oxidation, Cpk Or Isoenzymes",2,1376,0,False
+CHP,"Radioimmunoassay, Estradiol",1,56,0,False
+DHA,"System, Test, Human Chorionic Gonadotropin",1,62,0,False
+DIP,"Enzyme Immunoassay, Diphenylhydantoin",1,50,0,False
+DOF,"Lead, Atomic Absorption",4,506,0,False
+DQA,Oximeter,23,2849,40,False
+DQK,"Computer, Diagnostic, Programmable",4,348,1,False
+DQO,"Catheter, Intravascular, Diagnostic",4,428,4,False
+DQX,"Wire, Guide, Catheter",1,360,30,False
+DQY,"Catheter, Percutaneous",2,611,8,False
+DRA,"Catheter, Steerable",14,3021,43,False
+DRE,"Dilator, Vessel, For Percutaneous Catheterization",4,258,22,False
+DRF,"Catheter, Electrode Recording, Or Probe, Electrode Recording",3,192,8,False
+DRG,"Transmitters And Receivers, Physiological Signal, Radiofrequency",2,214,0,False
+DRM,"Compressor, Cardiac, External",12,1778,88,False
+DRX,"Electrode, Electrocardiograph",1,110,0,False
+DSI,"Detector And Alarm, Arrhythmia",11,5391,21,False
+DSP,"System, Balloon, Intra-Aortic And Control",23,8041,378,True
+DSQ,Ventricular (Assist) Bypass,19,36017,3292,True
+DSY,"Prosthesis, Vascular Graft, Of 6mm And Greater Diameter",5,362,87,False
+DTB,Permanent Pacemaker Electrode,2,11884,94,True
+DTC,"Analyzer, Pacemaker Generator Function",13,1415,1,False
+DTE,"Pulse-Generator, Pacemaker, External",14,2676,0,False
+DTK,"Filter, Intravascular, Cardiovascular",18,7439,133,False
+DTL,"Adaptor, Stopcock, Manifold, Fitting, Cardiopulmonary Bypass",3,339,0,False
+DTQ,"Console, Heart-Lung Machine, Cardiopulmonary Bypass",6,1577,12,False
+DTS,"Sucker, Cardiotomy Return, Cardiopulmonary Bypass",1,97,2,False
+DTZ,"Oxygenator, Cardiopulmonary Bypass",14,1910,34,False
+DWA,"Control, Pump Speed, Cardiopulmonary Bypass",4,305,1,False
+DWC,"Controller, Temperature, Cardiopulmonary Bypass",5,673,10,False
+DWE,"Tubing, Pump, Cardiopulmonary Bypass",1,114,0,False
+DWF,"Catheter, Cannula And Tubing, Vascular, Cardiopulmonary Bypass",9,962,24,False
+DWJ,"System, Thermal Regulating",12,1663,9,False
+DXC,"Clamp, Vascular",11,1382,4,False
+DXE,"Catheter, Embolectomy",7,678,13,False
+DXF,"Catheter, Septostomy",1,87,3,False
+DXN,"System, Measurement, Blood-Pressure, Non-Invasive",10,5908,1,False
+DXO,"Transducer, Pressure, Catheter Tip",1,52,0,False
+DXQ,Blood Pressure Cuff,2,454,0,False
+DXY,Implantable Pacemaker Pulse-Generator,3,3940,23,False
+DXZ,"Patch, Pledget And Intracardiac, Petp, Ptfe, Polypropylene",2,142,0,False
+DYB,"Introducer, Catheter",3,797,4,False
+DZE,"Implant, Endosseous, Root-Form",38,443613,6,True
+DZL,"Screw, Fixation, Intraosseous",1,74,0,False
+EAP,"Unit, X-Ray, Intraoral",3,183,0,False
+EBF,"Material, Tooth Shade, Resin",1,138,0,False
+EFB,"Handpiece, Air-Powered, Dental",2,497,0,False
+EFS,"Unit, Oral Irrigation",1,89,0,False
+EFW,"Toothbrush, Manual",2,172,0,False
+EGS,"Handpiece, Contra- And Right-Angle Attachment, Dental",1,53,0,False
+EIA,"Unit, Operative Dental",3,194,0,False
+EKS,"File, Pulp Canal, Endodontic",2,117,0,False
+ELC,"Scaler, Ultrasonic",2,149,0,False
+EMA,"Cement, Dental",3,251,0,False
+EOB,Nasopharyngoscope (Flexible Or Rigid),17,2919,1,False
+EOQ,Bronchoscope (Flexible Or Rigid),16,2962,25,False
+EQJ,"Bur, Ear, Nose And Throat",1,112,0,False
+ERL,"Drill, Surgical, Ent (Electric Or Pneumatic) Including Handpiece",4,2530,0,False
+ESW,"Prosthesis, Esophageal",1,64,1,False
+ETN,"Stimulator, Nerve",15,1414,1,False
+EXB,"Collector, Ostomy",1,78,0,False
+EXE,"Protector, Ostomy",26,23223,0,True
+EXS,"Urinometer, Electrical",1,76,0,False
+EYQ,"Garment, Protective, For Incontinence",1,51,0,False
+EZC,"Catheter, Coude",9,1157,0,False
+EZD,"Catheter, Straight",8,1284,0,False
+EZL,"Catheter, Retention Type, Balloon",7,742,0,False
+EZQ,"Pouch, Colostomy",10,768,0,False
+EZW,"Stimulator, Electrical, Implantable, For Incontinence",2,589,1,False
+EZY,"Device, Incontinence, Mechanical/Hydraulic",12,3030,0,False
+FAD,"Stent, Ureteral",6,487,0,False
+FAJ,"Cystoscope And Accessories, Flexible/Rigid",16,6516,1,False
+FBN,"Choledochoscope And Accessories, Flexible/Rigid",1,59,0,False
+FCG,Biopsy Needle,3,222,0,False
+FCL,"Forceps, Biopsy, Non-Electric",1,62,0,False
+FDA,Enteroscope And Accessories,2,124,0,False
+FDE,Laparoscopy Kit,2,298,0,False
+FDF,"Colonoscope And Accessories, Flexible/Rigid",27,39346,2,True
+FDI,"Snare, Flexible",6,413,0,False
+FDS,"Gastroscope And Accessories, Flexible/Rigid",25,38921,9,True
+FDT,"Duodenoscope And Accessories, Flexible/Rigid",26,10772,31,False
+FEB,"Accessories, Cleaning, For Endoscope",9,934,0,False
+FEQ,"Pump, Air, Non-Manual, For Endoscope",8,639,0,False
+FET,"Endoscopic Video Imaging System/Component, Gastroenterology-Urology",14,5906,0,False
+FFG,"Device, Urine Flow Rate Measuring, Non-Electrical, Disposable",1,58,0,False
+FFL,"Dislodger, Stone, Basket, Ureteral, Metal",6,429,0,False
+FFT,"Electrode, Ph, Stomach",14,2222,0,False
+FFX,"System, Gastrointestinal Motility (Electrical)",1,64,0,False
+FGB,"Ureteroscope And Accessories, Flexible/Rigid",17,3437,3,False
+FGC,Urethroscope,1,185,0,False
+FHF,"System, Evacuator, Fluid",1,53,0,False
+FHW,"Device, Impotence, Mechanical/Hydraulic",19,3420,1,False
+FIE,"Needle, Fistula",1,54,1,False
+FJI,"Dialyzer, Capillary, Hollow Fiber",3,298,1,False
+FJK,"Set, Tubing, Blood, With And Without Anti-Regurgitation Valve",13,2409,8,False
+FJS,"Catheter, Peritoneal, Long-Term Indwelling",1,508,11,False
+FKX,"System, Peritoneal, Automatic Delivery",1,2248,4,False
+FLL,Continuous Measurement Thermometer,1,314,0,False
+FMC,Patient Examination Glove,1,67,0,False
+FMF,"Syringe, Piston",14,6893,2,False
+FMG,"Stopcock, I.V. Set",10,786,0,False
+FMI,"Needle, Hypodermic, Single Lumen",7,4332,5,False
+FMS,"Bed, Pediatric Open Hospital",1,50,0,False
+FMT,"Warmer, Infant Radiant",10,1993,1,False
+FNJ,"Bed, Manual",2,200,0,False
+FNL,"Bed, Ac-Powered Adjustable Hospital",5,1382,4,False
+FNM,"Mattress, Air Flotation, Alternating Pressure",7,1120,7,False
+FOZ,"Catheter, Intravascular, Therapeutic, Short-Term Less Than 30 Days",7,1891,6,False
+FPA,"Set, Administration, Intravascular",22,261439,423,True
+FPB,"Filter, Infusion Line",1,54,0,False
+FPO,"Stretcher, Wheeled",36,5598,11,True
+FQH,"Lavage, Jet",9,871,1,False
+FRC,"Indicator, Biological Sterilization Process",1,55,0,False
+FRL,"Fiber, Medical, Absorbent",1,72,0,False
+FRN,"Pump, Infusion",33,1091427,282,True
+FRO,"Dressing, Wound, Drug",5,440,8,False
+FSA,"Lift, Patient, Non-Ac-Powered",7,2195,23,False
+FSM,"Tray, Surgical, Instrument",3,224,0,False
+FSY,"Light, Surgical, Ceiling Mounted",7,488,0,False
+FTL,"Mesh, Surgical, Polymeric",22,28816,83,True
+FTM,"Mesh, Surgical",12,4377,3,False
+FTR,"Prosthesis, Breast, Noninflatable, Internal, Silicone Gel-Filled",26,31484,51,True
+FWM,"Prosthesis, Breast, Inflatable, Internal, Saline",12,11181,3,False
+FWZ,Operating Room Accessories Table Tray,3,322,0,False
+FYA,"Gown, Surgical",1,61,0,False
+FZP,"Clip, Implantable",2,1221,0,False
+FZW,"Expander, Surgical, Skin Graft",4,230,0,False
+FZX,"Guide, Surgical, Instrument",7,677,1,False
+GAA,"Needle, Aspiration And Injection, Disposable",3,180,0,False
+GAG,"Stapler, Surgical",15,1892,16,False
+GAL,"Suture, Absorbable, Natural",1,53,0,False
+GAM,"Suture, Absorbable, Synthetic, Polyglycolic Acid",5,1062,3,False
+GAN,"Suture, Absorbable, Synthetic",6,435,0,False
+GAP,"Suture, Nonabsorbable, Silk",4,320,3,False
+GAQ,"Suture, Nonabsorbable, Steel, Monofilament And Multifilament, Sterile",1,50,0,False
+GAR,"Suture, Nonabsorbable, Synthetic, Polyamide",7,759,0,False
+GAT,"Suture, Nonabsorbable, Synthetic, Polyethylene",10,1310,4,False
+GAW,"Suture, Nonabsorbable, Synthetic, Polypropylene",15,2766,22,False
+GBM,"Catheter, Urethral",7,839,0,False
+GBO,"Catheter, Nephrostomy, General & Plastic Surgery",6,592,3,False
+GBX,"Catheter, Irrigation",5,461,4,False
+GCJ,"Laparoscope, General & Plastic Surgery",2,813,2,False
+GCM,"Endoscope, Rigid",6,399,0,False
+GCT,"Light Source, Endoscope, Xenon Arc",3,213,0,False
+GCX,"Apparatus, Suction, Operating-Room, Wall Vacuum Powered",3,249,0,False
+GCY,"Apparatus, Suction, Single Patient Use, Portable, Nonpowered",1,72,0,False
+GDC,"Table, Operating-Room, Electrical",2,119,0,False
+GDO,"Applier, Surgical, Clip",8,600,0,False
+GDT,"Staple, Removable (Skin)",4,385,0,False
+GDW,"Staple, Implantable",12,16979,74,False
+GDY,"Gauze/Sponge, Internal, X-Ray Detectable",3,237,0,False
+GEA,"Cannula, Surgical, General & Plastic Surgery",2,146,0,False
+GEH,"Unit, Cryosurgical, Accessories",2,115,0,False
+GEI,"Electrosurgical, Cutting & Coagulation & Accessories",1,785,1,False
+GES,"Blade, Scalpel",1,59,0,False
+GEY,"Motor, Surgical Instrument, Ac-Powered",10,1955,0,False
+GFA,"Blade, Saw, General & Plastic Surgery, Surgical",4,274,0,False
+GFD,Dermatome,8,670,0,False
+GFF,"Bur, Surgical, General & Plastic Surgery",5,771,0,False
+GIF,"Diluent, Blood Cell",1,69,0,False
+GIM,"Tubes, Vacuum Sample, With Anticoagulant",4,318,0,False
+GJS,"Test, Time, Prothrombin",6,2052,4,False
+GKT,"Separator, Automated, Blood Cell, Diagnostic",10,824,32,False
+GKZ,"Counter, Differential Cell",4,2107,0,False
+GNX,"Antigens, Cf (Including Cf Control), Influenza Virus A, B, C",1,92,0,False
+GTY,"Antigens, All Groups, Streptococcus Spp.",1,56,0,False
+GWF,"Stimulator, Electrical, Evoked Response",6,520,0,False
+GWM,"Device, Monitoring, Intracranial Pressure",5,657,2,False
+GWO,"Plate, Cranioplasty, Preformed, Alterable",2,192,0,False
+GXQ,Dura Substitute,1,52,4,False
+GZB,"Stimulator, Spinal-Cord, Implanted (Pain Relief)",18,11535,34,False
+GZF,"Stimulator, Peripheral Nerve, Implanted (Pain Relief)",6,746,5,False
+HAB,"Saw, Powered, And Accessories",16,3723,0,False
+HAW,Neurological Stereotaxic Instrument,7,3720,5,False
+HBB,"Motor, Drill, Pneumatic",13,2538,0,False
+HBC,"Motor, Drill, Electric",14,11899,0,False
+HBE,"Drills, Burrs, Trephines & Accessories (Simple, Powered)",28,10916,1,True
+HBF,"Drills, Burrs, Trephines & Accessories (Compound, Powered)",1,100,0,False
+HBL,"Holder, Head, Neurosurgical (Skull Clamp)",4,1151,0,False
+HBT,"Applier, Hemostatic Clip",1,101,0,False
+HCG,"Device, Neurovascular Embolization",1,570,16,False
+HDD,"Table, Obstetrical, Ac-Powered (And Accessories)",1,119,0,False
+HEB,"Tampon, Menstrual, Unscented",10,3604,1,False
+HET,"Laparoscope, Gynecologic (And Accessories)",21,5146,0,False
+HFX,"Clamp, Circumcision",1,125,5,False
+HGM,"System, Monitoring, Perinatal",1,53,0,False
+HGX,"Pump, Breast, Powered",8,748,0,False
+HHE,"Cup, Menstrual",1,98,0,False
+HHS,Transcervical Contraceptive Tubal Occlusion Device,25,32134,49,True
+HHW,"Pessary, Vaginal",1,339,0,False
+HIF,"Insufflator, Laparoscopic",6,1236,0,False
+HIH,Hysteroscope (And Accessories),12,1374,9,False
+HNN,"Knife, Ophthalmic",10,1912,0,False
+HNO,"Keratome, Ac-Powered",8,1296,0,False
+HQC,"Unit, Phacofragmentation",1,345,0,False
+HQE,"Instrument, Vitreous Aspiration And Cutting, Ac-Powered",2,183,0,False
+HQL,Intraocular Lens,4,2394,1,False
+HRS,"Plate, Fixation, Bone",8,3153,7,False
+HRX,Arthroscope,11,2616,1,False
+HRY,"Prosthesis, Knee, Femorotibial, Semi-Constrained, Cemented, Metal/Polymer",17,1910,0,False
+HSB,"Rod, Fixation, Intramedullary And Accessories",11,4964,4,False
+HSD,"Prosthesis, Shoulder, Hemi-, Humeral, Metallic Uncemented",7,828,2,False
+HSN,"Prosthesis, Ankle, Semi-Constrained, Cemented, Metal/Polymer",6,975,0,False
+HSX,"Prosthesis, Knee, Femorotibial, Non-Constrained, Cemented, Metal/Polymer",2,121,0,False
+HSZ,"Instrument, Surgical, Orthopedic, Pneumatic Powered & Accessory/Attachment",3,189,0,False
+HTD,Forceps,2,119,0,False
+HTN,"Washer, Bolt Nut",1,51,0,False
+HTO,Reamer,17,5028,0,False
+HTQ,Broach,8,774,0,False
+HTW,"Bit, Drill",9,1003,1,False
+HTY,"Pin, Fixation, Smooth",2,246,0,False
+HTZ,"Instrument, Cutting, Orthopedic",1,77,0,False
+HWA,Impactor,10,789,0,False
+HWC,"Screw, Fixation, Bone",12,3837,4,False
+HWE,"Instrument, Surgical, Orthopedic, Ac-Powered Motor And Accessory/Attachment",15,3051,0,False
+HWR,"Driver, Prosthesis",1,120,0,False
+HWT,Template,10,1244,0,False
+HXX,Screwdriver,7,1406,0,False
+IEO,"Processor, Tissue, Automated",2,152,0,False
+IKX,"Aid, Transfer",1,79,0,False
+IKY,"Mattress, Flotation Therapy, Non-Powered",3,451,0,False
+ILS,"Adaptor, Hygiene",11,3850,2,False
+IMD,"Pack, Hot Or Cold, Disposable",4,459,2,False
+INI,"Vehicle, Motorized 3-Wheeled",2,112,0,False
+INK,"Stretcher, Wheeled, Powered",1,64,0,False
+INM,"Chair, With Casters",5,3295,0,False
+INP,"Tips And Pads, Cane, Crutch And Walker",1,102,0,False
+INX,"Bed, Air Fluidized",5,289,0,False
+IOD,"Components, Exercise",2,102,0,False
+IOQ,"Bed, Flotation Therapy, Powered",2,237,0,False
+IOR,"Wheelchair, Mechanical",22,10868,2,False
+IPR,Crutch,3,342,0,False
+IPS,Cane,2,274,0,False
+IRT,"Pad, Heating, Powered",4,290,0,False
+ISA,"Massager, Therapeutic, Electric",1,56,0,False
+ITI,"Wheelchair, Powered",17,8270,11,False
+ITJ,"Walker, Mechanical",16,13759,3,False
+ITX,"Transducer, Ultrasonic, Diagnostic",11,962,1,False
+IYN,"System, Imaging, Pulsed Doppler, Ultrasonic",4,317,2,False
+IYO,"System, Imaging, Pulsed Echo, Ultrasonic",4,327,0,False
+IZI,"System, X-Ray, Angiographic",13,1708,1,False
+JAK,"System, X-Ray, Tomography, Computed",6,709,2,False
+JCT,"Prosthesis, Tracheal, Expandable",1,118,0,False
+JCW,"Prosthesis, Penis, Inflatable",12,1599,1,False
+JCX,"Apparatus, Suction, Ward Use, Portable, Ac-Powered",3,236,0,False
+JDB,"Prosthesis, Elbow, Semi-Constrained, Cemented",2,164,0,False
+JDC,"Prosthesis, Elbow, Constrained, Cemented",3,360,12,False
+JDG,"Prosthesis, Hip, Femoral Component, Cemented, Metal",10,1389,1,False
+JDH,"Prosthesis, Hip, Hemi-, Trunnion-Bearing, Femoral, Metal/Polyacetal",1,78,0,False
+JDI,"Prosthesis, Hip, Semi-Constrained, Metal/Polymer, Cemented",4,3107,3,False
+JDL,"Prosthesis, Hip, Semi-Constrained (Metal Cemented Acetabular Component)",5,405,0,False
+JDQ,"Cerclage, Fixation",1,58,0,False
+JDR,"Staple, Fixation, Bone",6,491,0,False
+JDS,"Nail, Fixation, Bone",10,941,0,False
+JDW,"Pin, Fixation, Threaded",7,851,0,False
+JDZ,"Mixer, Cement, For Clinical Use",3,246,0,False
+JEQ,"Toothbrush, Powered",8,934,0,False
+JEY,"Plate, Bone",18,2501,16,False
+JGS,"Electrode, Ion Specific, Sodium",2,305,0,False
+JHI,"Visual, Pregnancy Hcg, Prescription Use",2,440,0,False
+JIL,"Method, Enzymatic, Glucose (Urinary, Non-Quantitative)",1,52,0,False
+JIT,"Calibrator, Secondary",2,188,0,False
+JJE,"Analyzer, Chemistry (Photometric, Discrete), For Clinical Use",2,1221,0,False
+JKA,"Tubes, Vials, Systems, Serum Separators, Blood Collection",17,13499,1,False
+JOH,Tube Tracheostomy And Tube Cuff,4,644,5,False
+JOJ,"Indicator, Physical/Chemical Sterilization Process",1,52,0,False
+JOL,"Catheter And Tip, Suction",2,309,1,False
+JOW,"Sleeve, Limb, Compressible",1,92,0,False
+JQP,"Calculator/Data Processing Module, For Clinical Use",6,358,0,False
+JQX,"Nephelometer, For Clinical Use",1,63,0,False
+JSG,"Culture Media, Non-Selective And Non-Differential",2,300,0,False
+JSH,"Culture Media, Non-Selective And Differential",1,77,0,False
+JSI,"Culture Media, Selective And Differential",1,175,0,False
+JSJ,"Culture Media, Selective And Non-Differential",2,325,0,False
+JSO,"Culture Media, Antimicrobial Susceptibility Test, Excluding Mueller Hinton Agar",2,506,0,False
+JTC,"Device, Microtiter Diluting/Dispensing",1,96,0,False
+JWH,"Prosthesis, Knee, Patellofemorotibial, Semi-Constrained, Cemented, Polymer/Metal/Polymer",3,6302,60,False
+JWJ,"Prosthesis, Wrist, 3 Part Metal-Plastic-Metal Articulation, Semi-Constrained",1,89,0,False
+JXG,"Shunt, Central Nervous System And Components",2,506,3,False
+KCT,"Sterilization Wrap Containers, Trays, Cassettes & Other Accessories",1,55,0,False
+KCY,"Tourniquet, Pneumatic",1,206,0,False
+KDC,"Instrument, Surgical, Disposable",3,498,0,False
+KDI,"Dialyzer, High Permeability With Or Without Sealed Dialysate System",6,4233,901,True
+KDQ,"Bottle, Collection, Vacuum",3,239,0,False
+KFM,"Pump, Blood, Cardiopulmonary Bypass, Non-Roller Type",3,249,5,False
+KGO,Surgeon'S Gloves,2,293,0,False
+KGX,"Tape And Bandage, Adhesive",9,1686,2,False
+KGZ,"Accessories, Catheter",2,110,0,False
+KHO,"Fluorometer, For Clinical Use",6,1846,0,False
+KIC,"Cushion, Flotation",1,50,0,False
+KIF,"Resin, Root Canal Filling",4,463,0,False
+KLE,"Agent, Tooth Bonding, Resin",2,188,0,False
+KLI,"Enzyme Immunoassay, Non-Radiolabeled, Total Thyroxine",1,93,0,False
+KMK,"Device, Intravascular Catheter Securement",1,69,0,False
+KMY,"Positioner, Tooth, Preformed",6,1030,0,False
+KNA,"Instrument, Manual, Specialized Obstetric-Gynecologic",1,54,0,False
+KNS,"Unit, Electrosurgical, Endoscopic (With Or Without Accessories)",4,700,9,False
+KNT,"Tubes, Gastrointestinal (And Accessories)",5,564,10,False
+KNW,"Instrument, Biopsy",30,10198,2,True
+KNX,"Collector, Urine, (And Accessories) For Indwelling Catheter",2,304,0,False
+KOC,"Accessories, Blood Circuit, Hemodialysis",4,592,0,False
+KOD,"Catheter, Urological",19,2992,5,False
+KOG,,1,108,1,False
+KPA,"Slide Stainer, Automated",4,490,0,False
+KPE,"Container, I.V.",8,1367,0,False
+KPM,"Shunt, Peritoneal",1,67,0,False
+KPO,Dialysate Concentrate For Hemodialysis (Liquid Or Powder),23,17541,13326,True
+KPS,"System, Tomography, Computed, Emission",1,57,0,False
+KQM,"Camera, Surgical And Accessories",2,438,0,False
+KQO,Automated Urinalysis System,2,139,0,False
+KRA,"Catheter, Continuous Flush",4,410,21,False
+KRG,"Programmer, Pacemaker",21,7303,0,False
+KRO,"Prosthesis, Knee, Femorotibial, Constrained, Cemented, Metal/Polymer",4,533,0,False
+KSI,Lectins And Protectins,1,700,0,False
+KSZ,"System, Test, Automated Blood Grouping And Antibody",1,104,0,False
+KTT,"Appliance, Fixation, Nail/Blade/Plate Combination, Multiple Component",14,1731,1,False
+KWD,"Prosthesis, Toe, Hemi-, Phalangeal",1,126,0,False
+KWI,"Prosthesis, Elbow, Hemi-, Radial, Polymer",2,133,0,False
+KWL,"Prosthesis, Hip, Hemi-, Femoral, Metal",4,301,0,False
+KWP,"Appliance, Fixation, Spinal Interlaminal",6,485,0,False
+KWQ,"Appliance, Fixation, Spinal Intervertebral Body",3,328,3,False
+KWS,"Prosthesis, Shoulder, Semi-Constrained, Metal/Polymer Cemented",8,1589,6,False
+KWT,"Prosthesis, Shoulder, Non-Constrained, Metal/Polymer Cemented",5,285,0,False
+KWY,"Prosthesis, Hip, Hemi-, Femoral, Metal/Polymer, Cemented Or Uncemented",2,392,0,False
+KWZ,"Prosthesis, Hip, Constrained, Cemented Or Uncemented, Metal/Polymer",10,1153,10,False
+KXA,"Prosthesis, Hip, Femoral, Resurfacing",6,1266,7,False
+KXG,"Applicator, Absorbent Tipped, Sterile",2,109,0,False
+KYF,"Implant, Eye Valve",4,271,0,False
+KYG,"Device, Irrigation, Ocular Surgery",1,58,0,False
+KYZ,"Syringe, Irrigating (Non Dental)",1,69,0,False
+KZI,"Culture Media, Enriched",4,3066,0,False
+LBI,"Unit, Neonatal Phototherapy",2,268,0,False
+LCJ,Tissue Expander And Accessories,1,63,0,False
+LCP,"Assay, Glycosylated Hemoglobin",9,1913,0,False
+LDD,"Dc-Defibrillator, Low-Energy, (Including Paddles)",1,215,1,False
+LFL,"Instrument, Ultrasonic Surgical",3,1637,1,False
+LFR,"Glucose Dehydrogenase, Glucose",10,691,0,False
+LGW,"Stimulator, Spinal-Cord, Totally Implanted For Pain Relief",3,12150,51,False
+LGZ,"Warmer, Thermal, Infusion Fluid",7,1085,0,False
+LHI,"Set, I.V. Fluid Transfer",13,2247,0,False
+LIT,"Catheter, Angioplasty, Peripheral, Transluminal",1,152,1,False
+LJH,"System, Irrigation, Urological",1,552,0,False
+LJS,"Catheter, Intravascular, Therapeutic, Long-Term Greater Than 30 Days",8,2057,2,False
+LJT,"Port & Catheter, Implanted, Subcutaneous, Intravascular",15,3012,30,False
+LKK,"Pump, Infusion, Implanted, Programmable",1,1299,13,False
+LKN,"Separator, Automated, Blood Cell And Plasma, Therapeutic",1,202,0,False
+LLI,"Bed, Therapeutic, Ac-Powered, Adjustable Home-Use",7,4261,0,False
+LLZ,"System, Image Processing, Radiological",16,17327,7,True
+LMF,"Agent, Absorbable Hemostatic, Collagen Based",2,227,22,False
+LMG,"Agent, Absorbable Hemostatic, Non-Collagen Based",2,109,2,False
+LMH,"Implant, Dermal, For Aesthetic Use",6,752,0,False
+LNH,"System, Nuclear Magnetic Resonance Imaging",9,1140,3,False
+LNQ,Intestinal Stimulator,4,240,3,False
+LNR,"System, Photopheresis, Extracorporeal",1,54,0,False
+LOD,Bone Cement,8,2160,8,False
+LOL,Hepatitis A Test (Antibody And Igm Antibody),1,56,0,False
+LOM,"Test, Hepatitis B (B Antigen, B Surface Antigen, Be Antigen)",1,155,0,False
+LON,"System, Test, Automated, Antimicrobial Susceptibility, Short Incubation",10,1156,1,False
+LOX,"Catheters, Transluminal Coronary Angioplasty, Percutaneous",1,343,27,False
+LOZ,Artificial Heart,7,571,116,False
+LPB,Cardiac Ablation Percutaneous Catheter,3,560,23,False
+LPL,"Lenses, Soft Contact, Daily Wear",2,157,0,False
+LPN,"Accessories, Soft Lens Products",9,2941,0,False
+LQC,"Lithotriptor, Biliary Mechanical",1,52,2,False
+LRJ,"Disinfectant, Medical Devices",3,401,0,False
+LRK,"Device, Anti-Snoring",8,703,1,False
+LRO,General Surgery Tray,12,1077,0,False
+LRS,I.V. Start Kit,2,246,0,False
+LRW,"Scissors, General, Surgical",1,63,0,False
+LSZ,"Ventilator, High Frequency",1,238,1,False
+LTI,"Implant, Intragastric For Morbid Obesity",6,473,11,False
+LWJ,"Prosthesis, Hip, Semi-Constrained, Metal/Polymer, Uncemented",5,355,0,False
+LWP,"Implantable Pulse Generator, Pacemaker (Non-Crt)",24,36978,330,True
+LWQ,"Heart-Valve, Mechanical",3,227,20,False
+LWR,"Heart-Valve, Non-Allograft Tissue",14,1467,142,False
+LWS,Implantable Cardioverter Defibrillator (Non-Crt),9,29733,197,True
+LXB,"Hearing Aid, Bone Conduction",3,225,0,False
+LXG,"Equipment, Laboratory, General Purpose, Labeled Or Promoted For A Specific Medical Use",1,1228,0,False
+LXH,Orthopedic Manual Surgical Instrument,6,3531,3,False
+LYC,"Bone Grafting Material, Synthetic",1,91,0,False
+LYS,Bone Mill,4,340,0,False
+LZA,Polymer Patient Examination Glove,6,591,0,False
+LZD,"Joint, Temporomandibular, Implant",1,52,0,False
+LZG,"Pump, Infusion, Insulin",4,12110,30,False
+LZH,"Pump, Infusion, Enteral",16,2403,2,False
+LZO,"Prosthesis, Hip, Semi-Constrained, Metal/Ceramic/Polymer, Cemented Or Non-Porous, Uncemented",6,1510,3,False
+LZS,Excimer Laser System,9,1714,0,False
+MAH,"Hearing Aid, Bone Conduction, Implanted",5,370,0,False
+MAI,"Fastener, Fixation, Biodegradable, Soft Tissue",8,1896,0,False
+MAV,"Syringe, Balloon Inflation",12,1073,0,False
+MAX,"Intervertebral Fusion Device With Bone Graft, Lumbar",4,358,1,False
+MBB,"Bone Cement, Antibiotic",7,523,6,False
+MBH,"Prosthesis, Knee, Patello/Femorotibial, Semi-Constrained, Uncemented, Porous, Coated, Polymer/Metal/Polymer",14,1720,1,False
+MBI,"Fastener, Fixation, Nondegradable, Soft Tissue",10,2467,0,False
+MCN,"Barrier, Absorbable, Adhesion",1,51,0,False
+MCV,"Spinal Pedicle Screw, Fixation, Appliance System",1,69,0,False
+MCW,"Catheter, Peripheral, Atherectomy",2,145,0,False
+MDB,"System, Blood Culturing",21,3772,3,False
+MDI,"Prosthesis, Rib Replacement",4,346,0,False
+MDM,"Instrument, Manual, Surgical, General Use",5,418,0,False
+MDS,"Sensor, Glucose, Invasive",23,67964,36,True
+MEA,"Pump, Infusion, Pca",22,8965,3,False
+MEB,"Pump, Infusion, Elastomeric",6,2511,3,False
+MEG,"Syringe, Antistick",3,295,0,False
+MEH,"Prosthesis, Hip, Semi-Constrained, Uncemented, Metal / Polymer, Non-Porous, Calcium Phosphate",11,2325,1,False
+MFE,"Agent, Injectable, Embolic",6,572,82,False
+MFK,"Lens, Multifocal Intraocular",4,360,0,False
+MGB,"Device, Hemostasis, Vascular",1,1210,1,False
+MHX,"Monitor, Physiological, Patient(With Arrhythmia Detection Or Alarms)",8,2953,61,False
+MHY,"Stimulator, Electrical, Implanted, For Parkinsonian Tremor",6,4443,11,False
+MJA,"Susceptibility Test Powders, Antimycobacterial",6,589,0,False
+MJC,"Catheter, Urological (Antimicrobial) And Accessories",14,2979,0,False
+MJO,"Prosthesis, Intervertebral Disc",6,696,4,False
+MJP,"Lens, Intraocular, Toric Optics",3,456,0,False
+MKJ,Automated External Defibrillators (Non-Wearable),1,2079,13,False
+MLA,"Dna Probe, Yeast",1,161,0,False
+MLR,"Sterilizer, Chemical",5,334,0,False
+MMH,Blood Establishment Computer Software And Accessories,1,83,0,False
+MMI,"Immunoassay Method, Troponin Subunit",7,1043,1,False
+MND,"Ligator, Esophageal",2,326,0,False
+MNH,"Orthosis, Spondylolisthesis Spinal Fixation",13,1126,1,False
+MNI,"Orthosis, Spinal Pedicle Fixation",5,724,0,False
+MNS,"Ventilator, Continuous, Non-Life-Supporting",14,4485,23,False
+MNT,"Continuous, Minimal Ventilatory Support, Facility Use Ventilator",18,10546,15,False
+MOM,"System, Hemodynamic, Implantable",10,2021,7,False
+MOQ,"Battery, Replacement, Rechargeable",9,1156,0,False
+MOZ,"Acid, Hyaluronic, Intraarticular",14,1749,68,False
+MPN,Tissue Adhesive For The Topical Approximation Of Skin,2,132,0,False
+MQB,Solid State X-Ray Imager (Flat Panel/Digital Imager),1,174,0,False
+MQP,Spinal Vertebral Body Replacement Device,1,54,0,False
+MRA,"Prosthesis, Hip, Semi-Constrained, Metal/Ceramic/Ceramic/Metal, Cemented Or Uncemented",2,123,0,False
+MRM,"Defibrillator, Implantable, Dual-Chamber",4,288,2,False
+MRN,"Apparatus, Nitric Oxide Delivery",2,126,0,False
+MRU,Implanted Subcortical Electrical Stimulator (Motor Disorders),3,280,1,False
+MSD,"Catheter, Hemodialysis, Implanted",8,766,7,False
+MSS,"Folders And Injectors, Intraocular Lens (Iol)",3,193,0,False
+MSW,"System, Test, Thyroglobulin",1,56,0,False
+MTA,"Lens, Intraocular, Phakic",4,785,1,False
+MTF,"Total, Prostate Specific Antigen (Noncomplexed & Complexed) For Detection Of Prostate Cancer",1,65,0,False
+MUD,"Oximeter, Tissue Saturation",1,74,0,False
+MVK,Wearable Automated External Defibrillator,6,4441,154,False
+MWI,"Monitor, Physiological, Patient (Without Arrhythmia Detection Or Alarms)",8,569,2,False
+MXC,"Recorder, Event, Implantable Cardiac, (Without Arrhythmia Detection)",13,2131,0,False
+MXD,"Recorder, Event, Implantable Cardiac, (With Arrhythmia Detection)",7,1010,0,False
+MXJ,"Enzyme Linked Immunosorbent Assay, Herpes Simplex Virus, Hsv-1",2,129,0,False
+MYF,"Enzyme Linked Immunosorbent Assay, Herpes Simplex Virus, Hsv-2",2,225,0,False
+MZF,"Test, Hiv Detection",9,1492,0,False
+MZI,"Test, Qualitative, For Hla, Non-Diagnostic",3,326,0,False
+MZO,"Assay, Enzyme Linked Immunosorbent, Hepatitis C Virus",2,194,0,False
+MZR,Topical Approximation System,1,79,0,False
+NAB,"Gauze / Sponge,Nonresorbable For External Use",1,83,0,False
+NAC,"Dressing, Wound, Hydrophilic",5,384,4,False
+NAD,"Dressing, Wound, Occlusive",29,15060,1,True
+NAY,"System, Surgical, Computer Controlled Instrument",38,74020,240,True
+NBH,"Accessories, Arthroscopic",6,571,0,False
+NBW,"System, Test, Blood Glucose, Over The Counter",2,8887,2,False
+NDC,"Calculator, Drug Dose",11,1124,1,False
+NDN,"Cement, Bone, Vertebroplasty",2,147,0,False
+NDP,"Accessories, Implant, Dental, Endosseous",11,3112,0,False
+NEK,"Filler, Recombinant Human Bone Morphogenetic Protein, Collagen Scaffold With Metal Prosthesis, Osteoinduction",15,4190,7,False
+NEP,"System/Device, Pharmacy Compounding",1,75,0,False
+NEU,"Marker, Radiographic, Implantable",3,357,0,False
+NEW,"Suture, Surgical, Absorbable, Polydioxanone",2,205,4,False
+NEY,"System, Ablation, Microwave And Accessories",3,235,2,False
+NGT,"Saline, Vascular Access Flush",3,207,0,False
+NGV,"System, Appendage Closure, Left Atrial",9,3118,533,True
+NHA,"Abutment, Implant, Dental, Endosseous",18,2807,0,False
+NHL,"Stimulator, Electrical, Implanted, For Parkinsonian Symptoms",1,57,1,False
+NIE,"Catheter, Hemodialysis, Triple Lumen, Non-Implanted",1,61,0,False
+NIG,"System, Test, Carbohydrate Antigen (Ca19-9), For Monitoring And Management Of Pancreatic Cancer",3,1677,0,False
+NIK,"Defibrillator, Automatic Implantable Cardioverter, With Cardiac Resynchronization (Crt-D)",7,20233,226,True
+NIM,"Stent, Carotid",5,427,16,False
+NIO,"Stent, Iliac",1,72,10,False
+NIP,"Stent, Superficial Femoral Artery",1,76,2,False
+NIU,"Stent, Superficial Femoral Artery, Drug-Eluting",2,116,6,False
+NJE,Intracranial Neurovascular Stent,9,626,42,False
+NJL,"Prosthesis, Knee, Patellofemorotibial, Semi-Constrained, Metal/Polymer, Mobile Bearing",5,1241,0,False
+NKB,Thoracolumbosacral Pedicle Screw System,7,1555,0,False
+NKE,"Pulse Generator, Pacemaker, Implantable, With Cardiac Resynchronization (Crt-P)",19,3132,38,False
+NKG,Posterior Cervical Screw System,2,527,0,False
+NKM,Mitral Valve Repair Devices,2,1647,261,False
+NLH,"Catheter, Recording, Electrode, Reprocessed",1,69,0,False
+NLQ,Single-Use Reprocessed Ultrasonic Surgical Instruments,1,161,0,False
+NOU,"Continuous, Ventilator, Home Use",17,1943,16,False
+NOX,"Filler, Bone Void, Synthetic Peptide",1,144,0,False
+NPS,"Tricuspid Valve Repair Device, Percutaneously Delivered",6,422,10,False
+NPT,"Aortic Valve, Prosthesis, Percutaneously Delivered",1,740,104,False
+NPU,"Prosthesis, Mitral Valve, Percutaneously Delivered",4,239,77,False
+NPW,Percutaneously Delivered Prostheses And Tricuspid Valves,1,260,36,False
+NQO,"Prosthesis, Spinous Process Spacer/Plate",3,836,0,False
+NRA,"Prosthesis, Knee, Femorotibial, Unicompartmental, Semi-Constrained, Metal/Polymer, Mobile Bearing",13,1445,43,False
+NRY,"Catheter, Thrombus Retriever",4,268,68,False
+NSA,Over-The-Counter Automated External Defibrillator,9,671,9,False
+NTG,"Prosthesis, Ankle, Uncemented, Non-Constrained",7,839,7,False
+NUJ,"Electrosurgical, Cutting & Coagulation Accessories, Laparoscopic & Endoscopic, Reprocessed",2,169,0,False
+NVN,Drug Eluting Permanent Right Ventricular (Rv) Or Right Atrial (Ra) Pacemaker Electrodes,2,7768,83,True
+NVY,Permanent Defibrillator Electrodes,2,4772,32,False
+NVZ,"Pulse Generator, Permanent, Implantable",1,1551,24,False
+NWB,"Endoscope, Accessories, Narrow Band Spectrum",12,1307,0,False
+NWX,"Catheter, Percutaneous Transluminal Coronary Angioplasty (Ptca), Cutting/Scoring",1,68,0,False
+NXC,"Aligner, Sequential",20,14292,1,False
+NXT,"Prosthesis, Hip, Semi-Constrained, Metal/Metal, Resurfacing",5,541,0,False
+NZU,"Collector, Urine, Powered, Non Indwelling Catheter",15,2076,3,False
+OAB,Low Energy Direct Current Thermal Ablation System,1,74,0,False
+OAD,"Catheter, Percutaneous, Cardiac Ablation, For Treatment Of Atrial Flutter",1,74,2,False
+OAE,"Catheter, Percutaneous, Cardiac Ablation, For Treatment Of Atrial Fibrillation",10,1295,27,False
+OBJ,"Catheter, Ultrasound, Intravascular",10,1016,5,False
+OBR,"Mouthguard, Over-The-Counter",1,656,0,False
+OCC,Respiratory Virus Panel Nucleic Acid Assay System,6,708,1,False
+OCH,"Oximeter, Infrared, Sporting, Aviation",2,170,0,False
+OCW,Endoscopic Tissue Approximation Device,5,335,0,False
+OCY,"Endoscopic Guidewire, Gastroenterology-Urology",2,134,0,False
+OCZ,"Endoscopic Grasping/Cutting Instrument, Non-Powered",9,557,0,False
+ODC,Endoscope Channel Accessory,2,150,0,False
+ODG,"Endoscopic Ultrasound System, Gastroenterology-Urology",18,8629,3,False
+ODP,"Intervertebral Fusion Device With Bone Graft, Cervical",1,92,0,False
+OES,Cardiac Catheterization Kit,3,458,0,False
+OEZ,Cardiovascular Procedure Kit,3,487,0,False
+OFF,Central Venous Catheter Tray,1,55,0,False
+OFT,Spinal Epidural Anesthesia Kit,1,60,0,False
+OGE,Epidural Anesthesia Kit,2,154,0,False
+OGG,Humidifier Nebulizer Kit,1,56,0,False
+OGO,Intraocular Pressure Lowering Implant,2,119,0,False
+OHD,Gynecological Laparoscopic Kit,1,215,0,False
+OHM,Cesarean Section Tray,1,59,0,False
+OHR,Catheter Care Tray,3,484,0,False
+OIY,"Prosthesis, Knee, Patellofemorotibial, Semi-Constrained, Cemented, Polymer + Additive/Metal/Polymer + Additive",1,66,0,False
+OJH,Orthopedic Tray,2,657,0,False
+OJX,Drug Eluting Permanent Left Ventricular (Lv) Pacemaker Electrode,1,1415,8,False
+OLO,Orthopedic Stereotaxic Instrument,3,2181,0,False
+OMD,Cutaneous Tissue Adhesive With Mesh,4,226,0,False
+OMP,Negative Pressure Wound Therapy Powered Suction Pump,16,3764,4,False
+OMX,"High Demand, Revision, Semi-Constrained, Pyrolytic Carbon, Uncemented Finger Prosthesis",1,74,0,False
+ONB,Closed Antineoplastic And Hazardous Drug Reconstitution And Transfer System,5,523,0,False
+ONU,Drug-Eluting Peripheral Transluminal Angioplasty Catheter,6,751,136,False
+OOD,Surgical Film,4,293,0,False
+OOE,Ophthalmic Femtosecond Laser,7,539,0,False
+OOI,Real Time Nucleic Acid Amplification System,8,908,0,False
+OOK,Dermal Cooling Pack/Vacuum/Massager,15,5861,0,False
+OQY,Intrauterine Tamponade Balloon,1,51,0,False
+OSI,Bariatric Bed,6,1042,2,False
+OSR,Pacemaker/Icd/Crt Non-Implanted Components,18,68730,0,True
+OTD,Endovascular Suturing System,1,55,3,False
+OTE,Digital Breast Tomosynthesis,1,59,0,False
+OTN,"Mesh, Surgical, Synthetic, Urogynecologic, For Stress Urinary Incontinence, Retropubic Or Transobturator",32,25648,24,True
+OTO,"Mesh, Surgical, Synthetic, Urogynecologic, For Apical Vaginal And Uterine Prolapse, Transabdominally Placed",7,1547,1,False
+OTP,"Mesh, Surgical, Synthetic, Urogynecologic, For Pelvic Organ Prolapse, Transvaginally Placed",18,7514,6,False
+OUG,Medical Device Data System,7,1566,1,False
+OUT,Intracranial Aneurysm Flow Diverter,5,612,64,False
+OVB,Hydrogel Spacer,1,122,0,False
+OVD,"Intervertebral Fusion Device With Integrated Fixation, Lumbar",2,121,0,False
+OWB,Interventional Fluoroscopic X-Ray System,29,17547,19,True
+OXC,"Mesh, Surgical, Absorbable, Staple Line Reinforcement",1,68,0,False
+OXO,"Image-Intensified Fluoroscopic X-Ray System, Mobile",12,4271,0,False
+OYC,"Pump, Infusion, Insulin, To Be Used With Invasive Glucose Sensor",15,156670,542,True
+OZD,Temporary Non-Roller Type Left Heart Support Blood Pump,19,20461,1934,True
+OZO,"Automated Insulin Dosing , Threshold Suspend",3,21912,39,True
+OZP,"Automated Insulin Dosing Device System, Single Hormonal Control",25,187646,267,True
+PAG,"Mesh, Surgical, Non-Synthetic, Urogynecologic, For Stress Urinary Incontinence, Retropubic Or Transobturator",4,394,0,False
+PAH,"Mesh, Surgical, Synthetic, Urogynecologic, For Stress Urinary Incontinence, Female, Mini-Sling",19,2936,11,False
+PAI,"Mesh, Surgical, Non-Synthetic, Urogynecologic, For Pelvic Organ Prolapse, Transvaginally Placed",1,84,0,False
+PAM,Gram-Positive Bacteria And Their Resistance Markers,2,344,0,False
+PBI,"Prosthesis, Hip, Constrained, Cemented Or Uncemented, Metal/Polymer, + Additive",2,145,0,False
+PCU,"Pancreatic Stent, Covered, Metallic, Removable",2,157,6,False
+PEA,"Endoscope, Accessories, Image Post-Processing For Color Enhancement",1,71,0,False
+PFV,"System, Endovascular Graft, Arteriovenous (Av) Dialysis Access Circuit Stenosis Treatment",1,66,0,False
+PGN,Growing Rod System- Magnetic Actuation,3,276,0,False
+PGW,"Ear, Nose, And Throat Stereotaxic Instrument",1,53,0,False
+PHV,Continuous Glucose Monitor Retrospective Data Analysis Software,3,1044,0,False
+PHX,"Shoulder Prosthesis, Reverse Configuration",5,854,0,False
+PID,Esophageal Dilator Balloon With Or Without Electrode Sensors,1,70,0,False
+PJE,Blood/Plasma Collection Device For Dna Testing,2,183,0,False
+PJS,"Stimulator, Electrical, Implanted, For Essential Tremor",5,538,1,False
+PKL,Hemostatic Metal Clip For The Gi Tract,5,478,1,False
+PKU,Insulin Pump Secondary Display,2,3167,0,False
+PND,Midline Catheter,1,77,0,False
+PNR,Enteral Syringes With Enteral Specific Connectors,1,76,0,False
+PNW,"Prosthesis, Metatarsophalangeal Joint Cartilage Replacement Implant",2,226,0,False
+PNY,Absorbable Coronary Drug-Eluting Stent,1,56,15,False
+PPM,General Purpose Reagent,1,200,0,False
+PQF,"Sensor, Glucose, Invasive, Non-Adjunctive",2,4118,0,False
+PRI,Procalcitonin Assay,1,103,0,False
+PRL,"Iliac Covered Stent, Arterial",2,113,10,False
+PSV,Ultrasound Bronchoscope,16,3891,0,False
+PUI,"Drape, Surgical, Exempt",1,97,0,False
+PXI,Thoracentesis Tray,1,145,0,False
+PYX,Temporary Non-Roller Type Right Heart Support Blood Pump,3,652,89,False
+PZE,"Sensor, Glucose, Invasive, Non-Adjunctive, Factory-Calibrated, User-Initiated",15,96952,2,True
+PZK,Light Adjustable Lens (Lal) And Light Delivery Device (Ldd),1,57,0,False
+PZP,Fluid Jet Removal System,1,51,1,False
+QAN,"Stent, Iliac Vein",3,213,1,False
+QBJ,"Integrated Continuous Glucose Monitoring System, Factory Calibrated",6,351990,58,True
+QCB,Phakic Toric Intraocular Lens,10,1120,0,False
+QCD,"Continuous Glucose Monitor, Implanted, Adjunctive Use",4,478,0,False
+QCT,"Scaffold, Dissection Repair",2,438,0,False
+QDK,Integrated Continuous Glucose Monitoring System For Non-Intensive Diabetes Management,3,290,0,False
+QHJ,"Sensor, Glucose, Implanted, Non-Adjunctive Use",4,458,0,False
+QHO,Nucleic-Acid Tests Used For Infectious Disease Screening Of Blood And Plasma Donations,1,312,0,False
+QJI,Interoperable Automated Glycemic Controller,7,5474,3,False
+QJP,"Catheter, Percutaneous, Neurovasculature",11,1005,27,False
+QJS,"Interoperable Automated Glycemic Controller, Insulin Suspend",3,299,0,False
+QKP,Coronavirus Antigen Detection Test System.,2,5088,0,False
+QLG,"Integrated Continuous Glucose Monitoring System, Factory Calibrated, Not For Use With Automated Insulin Delivery Systems",3,104394,2,True
+QMN,Covid-19 Multi-Analyte Antigen Device,2,279,0,False

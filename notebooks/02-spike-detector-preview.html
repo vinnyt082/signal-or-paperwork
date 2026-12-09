@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="generator" content="quarto-1.11.9">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+    <title>2 · Spike detector</title>
+    <style>
+      /* Default styles provided by pandoc.
+      ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+      */
+      span.smallcaps{font-variant: small-caps;}
+      div.columns{display: flex; gap: 1.5em;}
+      div.column{flex: auto;}
+      @media screen {
+      div.columns{gap: min(4vw, 1.5em);}
+      div.column{overflow-x: auto;}
+      }
+      div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+      ul.task-list{list-style: none;}
+      ul.task-list li input[type="checkbox"] {
+        width: 0.8em;
+        margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+        vertical-align: middle;
+      }
+      /* CSS for syntax highlighting */
+      html { -webkit-text-size-adjust: 100%; }
+      pre > code.sourceCode { white-space: pre; position: relative; }
+      pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+      pre > code.sourceCode > span:empty { height: 1.2em; }
+      .sourceCode { overflow: visible; }
+      code.sourceCode > span { color: inherit; text-decoration: inherit; }
+      div.sourceCode { margin: 1em 0; }
+      pre.sourceCode { margin: 0; }
+      @media screen {
+      div.sourceCode { overflow: auto; }
+      }
+      @media print {
+      pre > code.sourceCode { white-space: pre-wrap; }
+      pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+      }
+      pre.numberSource code
+        { counter-reset: source-line 0; }
+      pre.numberSource code > span
+        { position: relative; left: -4em; counter-increment: source-line; }
+      pre.numberSource code > span > a:first-child::before
+        { content: counter(source-line);
+          position: relative; left: -1em; text-align: right; vertical-align: baseline;
+          border: none; display: inline-block;
+          -webkit-touch-callout: none; -webkit-user-select: none;
+          -khtml-user-select: none; -moz-user-select: none;
+          -ms-user-select: none; user-select: none;
+          padding: 0 4px; width: 4em;
+        }
+      pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+      div.sourceCode
+        {   }
+      @media screen {
+      pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+      }
+    </style>
+
+    <style>
+      body.hypothesis-enabled #quarto-embed-header {
+        padding-right: 36px;
+      }
+
+      #quarto-embed-header {
+        height: 3em;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: solid 1px;
+      }
+
+      #quarto-embed-header h6 {
+        font-size: 1.1em;
+        padding-top: 0.6em;
+        margin-left: 1em;
+        margin-right: 1em;
+        font-weight: 400;
+      }
+
+      #quarto-embed-header a.quarto-back-link,
+      #quarto-embed-header a.quarto-download-embed {
+        font-size: 0.8em;
+        margin-top: 1em;
+        margin-bottom: 1em;
+        margin-left: 1em;
+        margin-right: 1em;
+      }
+
+      .quarto-back-container {
+        padding-left: 0.5em;
+        display: flex;
+      }
+
+      .headroom {
+          will-change: transform;
+          transition: transform 200ms linear;
+      }
+
+      .headroom--pinned {
+          transform: translateY(0%);
+      }
+
+      .headroom--unpinned {
+          transform: translateY(-100%);
+      }      
+    </style>
+
+    <script>
+    window.document.addEventListener("DOMContentLoaded", function () {
+
+      var header = window.document.querySelector("#quarto-embed-header");
+      // Inside the site header, the site navigation offsets the content
+      // and manages headroom
+      const inSiteHeader = header.parentElement.id === "quarto-header";
+      if (!inSiteHeader) {
+        const titleBannerEl = window.document.querySelector("body > #title-block-header");
+        if (titleBannerEl) {
+          titleBannerEl.style.paddingTop = header.clientHeight + "px";
+        }
+        const contentEl = window.document.getElementById('quarto-content');
+        for (const child of contentEl.children) {
+          child.style.paddingTop = header.clientHeight + "px";
+          child.style.marginTop = "1em";
+        }
+      }
+
+      // Use the article root if the `back` call doesn't work. This isn't perfect
+      // but should typically work
+      window.quartoBackToArticle = () => {
+        var currentUrl = window.location.href;
+        window.history.back();
+        setTimeout(() => {
+            // if location was not changed in 100 ms, then there is no history back
+            if(currentUrl === window.location.href){              
+                // redirect to site root
+                window.location.href = "../index.html";
+            }
+        }, 100);
+      }
+
+      if (!inSiteHeader) {
+        const headroom = new window.Headroom(header, {
+          tolerance: 5,
+          onPin: function () {
+          },
+          onUnpin: function () {
+          },
+        });
+        headroom.init();
+      }
+    });
+    </script>
+
+    
+<script src="../site_libs/manuscript-notebook/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-3c9e3de8f8f416c3e3ac7ff25931c884.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-2aa03c1568a2ecb036b2d1ae061b4b04.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+     <style>html{ scroll-behavior: smooth; }</style>  
+      </head>
+
+  <body class="quarto-notebook quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+    <nav id="quarto-embed-header" class="headroom fixed-top bg-primary" aria-labelledby="quarto-embed-title">
+
+      <a href="../index.html" onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link"><i class="bi bi-caret-left"></i> Back to Article</a>
+      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> 2 · Spike detector</h6>
+
+            <a href="../notebooks/02-spike-detector.ipynb" class="btn btn-primary quarto-download-embed" download="02-spike-detector.ipynb">Download Notebook</a>
+          </nav>
+
+     <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">2 · Spike detector</h1>
+            <p class="subtitle lead">Figures for question 1: which devices show unusual jumps in report volume?</p>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+        
+        <div class="quarto-title-meta">
+
+                
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      </div>
+    </div>
+
+
+
+    <div class="quarto-other-links-text-target">
+    </div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-kpo-wave" id="toc-the-kpo-wave" class="nav-link active" data-scroll-target="#the-kpo-wave"><span class="header-section-number">1</span> The KPO wave</a></li>
+  <li><a href="#flags-by-class" id="toc-flags-by-class" class="nav-link" data-scroll-target="#flags-by-class"><span class="header-section-number">2</span> Flags by class</a></li>
+  <li><a href="#flags-by-year" id="toc-flags-by-year" class="nav-link" data-scroll-target="#flags-by-year"><span class="header-section-number">3</span> Flags by year</a></li>
+  <li><a href="#old-events-in-2026" id="toc-old-events-in-2026" class="nav-link" data-scroll-target="#old-events-in-2026"><span class="header-section-number">4</span> Old events in 2026</a></li>
+  <li><a href="#two-more-filing-waves" id="toc-two-more-filing-waves" class="nav-link" data-scroll-target="#two-more-filing-waves"><span class="header-section-number">5</span> Two more filing waves</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
+
+       <p>Figures for the spike detector (<code>scripts/10_spike_detector.py</code>). The detector ran once over every report received from January 2010 to October 2026 and flagged 3,935 product-code months. This notebook reads the frozen flag list and the monthly counts by event timing for the product codes the report discusses.</p>
+<p>Event timing splits each month’s reports three ways: the event happened within 90 days of FDA’s receipt (recent), more than 90 days before (old), or the report has no valid event date (undated).</p>
+<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="fdc53b06" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:02.958830Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:02.958603Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:03.793017Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:03.791016Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> style <span class="im">import</span> (AMBER, BLUE, CLASSES, GRAY, INK, MUTED, RED, SLATE, TIMING, compact, figure, flag_row,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                   full_months, key, month_axis, read, stacked, unit_label)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>flags <span class="op">=</span> read(<span class="st">"spike_flags.csv"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>timing <span class="op">=</span> read(<span class="st">"code_month_timing.csv"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>COLS <span class="op">=</span> [<span class="st">"reports"</span>, <span class="st">"recent"</span>, <span class="st">"old"</span>, <span class="st">"undated"</span>, <span class="st">"deaths"</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(flags)<span class="sc">:,}</span><span class="ss"> flags on </span><span class="sc">{</span>flags<span class="sc">.</span>product_code<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> product codes"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>3,935 flags on 632 product codes</code></pre>
+</div>
+</div></div>
+<section id="the-kpo-wave" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="the-kpo-wave"><span class="header-section-number">1</span> The KPO wave</h2>
+<p>Liquid dialysate concentrate (product code KPO), the opening example of the report.</p>
+<div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="cell-fig-kpo" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:03.796526Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:03.796209Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.208439Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.207422Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>kpo <span class="op">=</span> full_months(timing[timing.product_code <span class="op">==</span> <span class="st">"KPO"</span>], <span class="st">"2012-07"</span>, <span class="st">"2016-06"</span>, COLS)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>kpo_flags <span class="op">=</span> flags[flags.product_code <span class="op">==</span> <span class="st">"KPO"</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> figure(<span class="fl">3.4</span>, top<span class="op">=</span><span class="fl">0.58</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>totals <span class="op">=</span> stacked(ax, kpo, TIMING, width<span class="op">=</span><span class="fl">0.8</span>, gap<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>ax.plot(<span class="bu">range</span>(<span class="bu">len</span>(kpo)), kpo.deaths, color<span class="op">=</span>RED, lw<span class="op">=</span><span class="fl">1.6</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>month_axis(ax, kpo.month.tolist())</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">3700</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">3001</span>, <span class="dv">1000</span>), [<span class="ss">f"</span><span class="sc">{</span>v<span class="sc">:,}</span><span class="ss">"</span> <span class="cf">for</span> v <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">3001</span>, <span class="dv">1000</span>)])</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>unit_label(fig, ax, <span class="st">"Reports per month"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>key(fig, [(label, color) <span class="cf">for</span> _, label, color <span class="kw">in</span> TIMING] <span class="op">+</span> [(<span class="st">"Filed as deaths"</span>, RED, <span class="st">"line"</span>)], x<span class="op">=</span><span class="fl">0.12</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    y_from_top<span class="op">=</span><span class="fl">0.06</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>in_window <span class="op">=</span> kpo_flags[(kpo_flags.month <span class="op">&gt;=</span> <span class="st">"2013-01"</span>) <span class="op">&amp;</span> (kpo_flags.month <span class="op">&lt;=</span> <span class="st">"2014-10"</span>)]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>flag_row(ax, kpo.month.tolist(), kpo_flags.month, y<span class="op">=</span><span class="dv">3420</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>peak <span class="op">=</span> kpo.index[kpo.month <span class="op">==</span> <span class="st">"2014-08"</span>][<span class="dv">0</span>]</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>ax.annotate(<span class="st">"August 2014: 2,934 reports,</span><span class="ch">\n</span><span class="st">2,246 of them deaths"</span>, xy<span class="op">=</span>(peak <span class="op">+</span> <span class="fl">0.5</span>, totals[peak] <span class="op">-</span> <span class="dv">80</span>),</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>            xytext<span class="op">=</span>(peak <span class="op">+</span> <span class="dv">4</span>, <span class="dv">2950</span>), ha<span class="op">=</span><span class="st">"left"</span>, va<span class="op">=</span><span class="st">"top"</span>, fontsize<span class="op">=</span><span class="fl">8.5</span>, color<span class="op">=</span>INK,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>            arrowprops<span class="op">=</span>{<span class="st">"arrowstyle"</span>: <span class="st">"-"</span>, <span class="st">"color"</span>: SLATE, <span class="st">"lw"</span>: <span class="fl">0.7</span>, <span class="st">"shrinkA"</span>: <span class="dv">2</span>, <span class="st">"shrinkB"</span>: <span class="dv">0</span>})</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-kpo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kpo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
+<a href="02-spike-detector_files/figure-html/fig-kpo-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: 13,325 death reports, almost all about old events. Monthly reports for dialysate concentrate (product code KPO), July 2012 to June 2016, by time from the event to FDA’s receipt. The red line counts reports filed as deaths. Ticks along the top mark the months the detector flagged; it stopped flagging after October 2014, although the wave went on into 2015."><img src="02-spike-detector_files/figure-html/fig-kpo-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kpo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: <strong>13,325 death reports, almost all about old events.</strong> Monthly reports for dialysate concentrate (product code KPO), July 2012 to June 2016, by time from the event to FDA’s receipt. The red line counts reports filed as deaths. Ticks along the top mark the months the detector flagged; it stopped flagging after October 2014, although the wave went on into 2015.
+</figcaption>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="c4a5f5cf" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.211998Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.211720Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.219244Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.217924Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>old_share <span class="op">=</span> in_window.old.<span class="bu">sum</span>() <span class="op">/</span> in_window.reports.<span class="bu">sum</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"flagged months Jan 2013-Oct 2014: </span><span class="sc">{</span><span class="bu">len</span>(in_window)<span class="sc">}</span><span class="ss">, reports </span><span class="sc">{</span>in_window<span class="sc">.</span>reports<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">, "</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"deaths </span><span class="sc">{</span>in_window<span class="sc">.</span>deaths<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">, old </span><span class="sc">{</span>in_window<span class="sc">.</span>old<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss"> (</span><span class="sc">{</span>old_share<span class="sc">:.0%}</span><span class="ss">), "</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"share of all deaths in flagged months </span><span class="sc">{</span>in_window<span class="sc">.</span>deaths<span class="sc">.</span><span class="bu">sum</span>() <span class="op">/</span> flags<span class="sc">.</span>deaths<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.0%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>flagged months Jan 2013-Oct 2014: 18, reports 17,084, deaths 13,325, old 16,010 (94%), share of all deaths in flagged months 48%</code></pre>
+</div>
+</div></div>
+</section>
+<section id="flags-by-class" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="flags-by-class"><span class="header-section-number">2</span> Flags by class</h2>
+<p>Each flag gets one of four classes from two tests: does the month still flag when only recent events count, and is there a batch indicator (at least half of the reports old or undated, or at least half of the narratives one shared text)?</p>
+<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="cell-fig-flag-classes" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.221978Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.221716Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.417568Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.416187Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> flags.groupby(<span class="st">"spike_class"</span>)[[<span class="st">"reports"</span>, <span class="st">"recent"</span>, <span class="st">"old"</span>, <span class="st">"undated"</span>]].<span class="bu">sum</span>()</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>summary[<span class="st">"n_flags"</span>] <span class="op">=</span> flags.spike_class.value_counts()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> summary.loc[[c <span class="cf">for</span> c, _, _ <span class="kw">in</span> CLASSES]]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="fl">6.5</span>, <span class="fl">2.6</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>left <span class="op">=</span> fig.add_axes([<span class="fl">1.0</span> <span class="op">/</span> <span class="fl">6.5</span>, <span class="fl">0.12</span> <span class="op">/</span> <span class="fl">2.6</span>, <span class="fl">1.75</span> <span class="op">/</span> <span class="fl">6.5</span>, <span class="fl">1.95</span> <span class="op">/</span> <span class="fl">2.6</span>])</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>right <span class="op">=</span> fig.add_axes([<span class="fl">3.2</span> <span class="op">/</span> <span class="fl">6.5</span>, <span class="fl">0.12</span> <span class="op">/</span> <span class="fl">2.6</span>, <span class="fl">3.15</span> <span class="op">/</span> <span class="fl">6.5</span>, <span class="fl">1.95</span> <span class="op">/</span> <span class="fl">2.6</span>])</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.arange(<span class="bu">len</span>(summary))</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>left.barh(y, summary.n_flags, height<span class="op">=</span><span class="fl">0.58</span>, color<span class="op">=</span>[c <span class="cf">for</span> _, _, c <span class="kw">in</span> CLASSES])</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>left.set_yticks(y, [label <span class="cf">for</span> _, label, _ <span class="kw">in</span> CLASSES], color<span class="op">=</span>INK)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, v <span class="kw">in</span> <span class="bu">enumerate</span>(summary.n_flags):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    left.text(v <span class="op">+</span> <span class="dv">30</span>, i, <span class="ss">f"</span><span class="sc">{</span>v<span class="sc">:,}</span><span class="ss">"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">9</span>, color<span class="op">=</span>INK)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>left.set_xlim(<span class="dv">0</span>, <span class="dv">2200</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>left.set_title(<span class="st">"Flagged months"</span>, fontsize<span class="op">=</span><span class="dv">9</span>, color<span class="op">=</span>SLATE, loc<span class="op">=</span><span class="st">"left"</span>, pad<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>shares <span class="op">=</span> summary[[<span class="st">"recent"</span>, <span class="st">"old"</span>, <span class="st">"undated"</span>]].div(summary.reports, axis<span class="op">=</span><span class="dv">0</span>) <span class="op">*</span> <span class="dv">100</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> np.zeros(<span class="bu">len</span>(shares))</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col, label, color <span class="kw">in</span> TIMING:</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    right.barh(y, shares[col], left<span class="op">=</span>start, height<span class="op">=</span><span class="fl">0.58</span>, color<span class="op">=</span>color, edgecolor<span class="op">=</span><span class="st">"white"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, (s, v) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(start, shares[col])):</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> v <span class="op">&gt;=</span> <span class="dv">9</span>:</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>            right.text(s <span class="op">+</span> v <span class="op">/</span> <span class="dv">2</span>, i, <span class="ss">f"</span><span class="sc">{</span>v<span class="sc">:.0f}</span><span class="ss">%"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">8.5</span>, color<span class="op">=</span><span class="st">"white"</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    start <span class="op">+=</span> shares[col].values</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>right.set_yticks([])</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>right.set_xlim(<span class="dv">0</span>, <span class="dv">100</span>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>right.set_title(<span class="st">"Reports in those months, by event timing"</span>, fontsize<span class="op">=</span><span class="dv">9</span>, color<span class="op">=</span>SLATE, loc<span class="op">=</span><span class="st">"left"</span>, pad<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> (left, right):</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    ax.invert_yaxis()</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    ax.grid(<span class="va">False</span>)</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks([])</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    ax.spines[<span class="st">"bottom"</span>].set_visible(<span class="va">False</span>)</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-flag-classes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-flag-classes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
+<a href="02-spike-detector_files/figure-html/fig-flag-classes-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Batch filings are the largest class of spikes. Left: the 3,935 flagged product-code months, January 2010 to October 2026, by class. Right: the reports in those months, by time from the event to FDA’s receipt."><img src="02-spike-detector_files/figure-html/fig-flag-classes-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flag-classes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: <strong>Batch filings are the largest class of spikes.</strong> Left: the 3,935 flagged product-code months, January 2010 to October 2026, by class. Right: the reports in those months, by time from the event to FDA’s receipt.
+</figcaption>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="3c437e2a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.420117Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.419808Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.429306Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.427907Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary.assign(old_or_undated<span class="op">=</span>(summary.old <span class="op">+</span> summary.undated) <span class="op">/</span> summary.reports).<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              reports   recent     old  undated  n_flags  old_or_undated
+spike_class                                                             
+new_events    1338797  1092238  193554    53005     1494           0.184
+mixed         1433137   245496  481861   705780      346           0.829
+batch_filing  1493145   343620  756038   393487     1725           0.770
+unclear        141289    93342   35771    12176      370           0.339</code></pre>
+</div>
+</div></div>
+</section>
+<section id="flags-by-year" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="flags-by-year"><span class="header-section-number">3</span> Flags by year</h2>
+<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="cell-fig-flags-by-year" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.432385Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.432021Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.692547Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.691902Z&quot;}}" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>by_year <span class="op">=</span> (flags.assign(year<span class="op">=</span>flags.month.<span class="bu">str</span>[:<span class="dv">4</span>].astype(<span class="bu">int</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>           .pivot_table(index<span class="op">=</span><span class="st">"year"</span>, columns<span class="op">=</span><span class="st">"spike_class"</span>, values<span class="op">=</span><span class="st">"month"</span>, aggfunc<span class="op">=</span><span class="st">"count"</span>, fill_value<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>           .reindex(<span class="bu">range</span>(<span class="dv">2011</span>, <span class="dv">2027</span>), fill_value<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> figure(<span class="fl">2.9</span>, top<span class="op">=</span><span class="fl">0.48</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>bottom <span class="op">=</span> np.zeros(<span class="bu">len</span>(by_year))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col, label, color <span class="kw">in</span> CLASSES:</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    ax.bar(by_year.index, by_year[col], bottom<span class="op">=</span>bottom, width<span class="op">=</span><span class="fl">0.7</span>, color<span class="op">=</span>color, edgecolor<span class="op">=</span><span class="st">"white"</span>, linewidth<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    bottom <span class="op">+=</span> by_year[col].values</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year <span class="kw">in</span> (<span class="dv">2013</span>, <span class="dv">2026</span>):</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> by_year.loc[year].<span class="bu">sum</span>()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    ax.text(year, total <span class="op">+</span> <span class="dv">8</span>, <span class="ss">f"</span><span class="sc">{</span>total<span class="sc">}</span><span class="ss">"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"bottom"</span>, fontsize<span class="op">=</span><span class="dv">9</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>, color<span class="op">=</span>INK)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">2011</span>, <span class="dv">2027</span>, <span class="dv">3</span>))</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="fl">2010.4</span>, <span class="fl">2026.6</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">500</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>unit_label(fig, ax, <span class="st">"Flagged months"</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>key(fig, [(label, color) <span class="cf">for</span> _, label, color <span class="kw">in</span> CLASSES], x<span class="op">=</span><span class="fl">0.2</span>, y_from_top<span class="op">=</span><span class="fl">0.06</span>, align<span class="op">=</span><span class="st">"right"</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-flags-by-year" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-flags-by-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
+<a href="02-spike-detector_files/figure-html/fig-flags-by-year-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: 2026 has the most flags of any year. Flagged product-code months per year received, by class. 2026 covers January to October."><img src="02-spike-detector_files/figure-html/fig-flags-by-year-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flags-by-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: <strong>2026 has the most flags of any year.</strong> Flagged product-code months per year received, by class. 2026 covers January to October.
+</figcaption>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="9232c93e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.695784Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.695508Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.708126Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.706340Z&quot;}}" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inside the project repository, check the counts against the committed snapshot of the same run.</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>snapshot <span class="op">=</span> Path(<span class="st">"../../deliverables/results/spikes-full-20261203/flags_by_year.csv"</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> snapshot.exists():</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    committed <span class="op">=</span> pd.read_csv(snapshot).set_index(<span class="st">"year"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> col, _, _ <span class="kw">in</span> CLASSES:</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> (committed[<span class="ss">f"flags_</span><span class="sc">{</span>col<span class="sc">}</span><span class="ss">"</span>] <span class="op">==</span> by_year.loc[committed.index, col]).<span class="bu">all</span>()</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"flags per year match the committed run snapshot"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(by_year.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>).to_dict())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>flags per year match the committed run snapshot
+{2011: 6, 2012: 217, 2013: 339, 2014: 196, 2015: 211, 2016: 192, 2017: 247, 2018: 319, 2019: 253, 2020: 212, 2021: 257, 2022: 201, 2023: 223, 2024: 291, 2025: 333, 2026: 438}</code></pre>
+</div>
+</div></div>
+</section>
+<section id="old-events-in-2026" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="old-events-in-2026"><span class="header-section-number">4</span> Old events in 2026</h2>
+<div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="cell-fig-late-share" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.710904Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.710630Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.899723Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.898132Z&quot;}}" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>late <span class="op">=</span> read(<span class="st">"late_reports_by_year.csv"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>late[<span class="st">"share"</span>] <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> late.old <span class="op">/</span> late.reports</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>cgm <span class="op">=</span> timing[timing.product_code.isin([<span class="st">"QBJ"</span>, <span class="st">"QLG"</span>, <span class="st">"PZE"</span>]) <span class="op">&amp;</span> timing.month.<span class="bu">str</span>.startswith(<span class="st">"2026"</span>)]</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>row <span class="op">=</span> late[late.year <span class="op">==</span> <span class="dv">2026</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>without <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> (row.old <span class="op">-</span> cgm.old.<span class="bu">sum</span>()) <span class="op">/</span> (row.reports <span class="op">-</span> cgm.reports.<span class="bu">sum</span>())</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>past <span class="op">=</span> late[late.year <span class="op">&lt;=</span> <span class="dv">2025</span>]</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> figure(<span class="fl">2.7</span>, top<span class="op">=</span><span class="fl">0.4</span>, right<span class="op">=</span><span class="fl">1.35</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>ax.axhspan(past.share.<span class="bu">min</span>(), past.share.<span class="bu">max</span>(), color<span class="op">=</span><span class="st">"#EEF1F5"</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">2010.2</span>, past.share.<span class="bu">max</span>() <span class="op">+</span> <span class="fl">0.6</span>, <span class="st">"2010–2025 range"</span>, fontsize<span class="op">=</span><span class="dv">8</span>, color<span class="op">=</span>SLATE, va<span class="op">=</span><span class="st">"bottom"</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>ax.plot(late.year, late.share, color<span class="op">=</span>AMBER, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>ax.scatter(late.year, late.share, s<span class="op">=</span><span class="dv">16</span>, color<span class="op">=</span>AMBER, edgecolor<span class="op">=</span><span class="st">"white"</span>, linewidth<span class="op">=</span><span class="fl">1.2</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>ax.scatter([<span class="dv">2026</span>], [without], s<span class="op">=</span><span class="dv">28</span>, facecolor<span class="op">=</span><span class="st">"white"</span>, edgecolor<span class="op">=</span>AMBER, linewidth<span class="op">=</span><span class="fl">1.5</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">2026.35</span>, row.old <span class="op">/</span> row.reports <span class="op">*</span> <span class="dv">100</span>, <span class="ss">f"</span><span class="sc">{</span>row<span class="sc">.</span>old <span class="op">/</span> row<span class="sc">.</span>reports<span class="sc">:.1%}</span><span class="ss">"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">9</span>,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>        fontweight<span class="op">=</span><span class="st">"bold"</span>, color<span class="op">=</span>INK)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">2026.35</span>, without, <span class="ss">f"</span><span class="sc">{</span>without<span class="sc">:.0f}</span><span class="ss">% without</span><span class="ch">\n</span><span class="ss">glucose monitors"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">8.5</span>, color<span class="op">=</span>INK)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">30</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">31</span>, <span class="dv">10</span>), [<span class="ss">f"</span><span class="sc">{</span>v<span class="sc">}</span><span class="ss">%"</span> <span class="cf">for</span> v <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">31</span>, <span class="dv">10</span>)])</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">2010</span>, <span class="dv">2027</span>, <span class="dv">2</span>))</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="fl">2009.6</span>, <span class="fl">2026.4</span>)</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>unit_label(fig, ax, <span class="st">"Reports about events more than 90 days old"</span>)</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-late-share" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-late-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
+<a href="02-spike-detector_files/figure-html/fig-late-share-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: In 2026, one report in four was about an event more than 90 days old. Share of all reports received each year whose event happened more than 90 days before FDA’s receipt. The gray band is the 2010–2025 range. Without three glucose-monitor codes (QBJ, QLG, PZE), the 2026 share is 19%."><img src="02-spike-detector_files/figure-html/fig-late-share-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-late-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: <strong>In 2026, one report in four was about an event more than 90 days old.</strong> Share of all reports received each year whose event happened more than 90 days before FDA’s receipt. The gray band is the 2010–2025 range. Without three glucose-monitor codes (QBJ, QLG, PZE), the 2026 share is 19%.
+</figcaption>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="8812c0c0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.902133Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.901845Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:04.909048Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:04.907718Z&quot;}}" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"2010-2025 range </span><span class="sc">{</span>past<span class="sc">.</span>share<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.1f}</span><span class="ss">%-</span><span class="sc">{</span>past<span class="sc">.</span>share<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.1f}</span><span class="ss">%, 2026 </span><span class="sc">{</span>row<span class="sc">.</span>old <span class="op">/</span> row<span class="sc">.</span>reports<span class="sc">:.1%}</span><span class="ss">, "</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"without QBJ/QLG/PZE </span><span class="sc">{</span>without<span class="sc">:.1f}</span><span class="ss">%, glucose-monitor old reports </span><span class="sc">{</span>cgm<span class="sc">.</span>old<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>2010-2025 range 11.7%-20.8%, 2026 26.5%, without QBJ/QLG/PZE 19.0%, glucose-monitor old reports 378,231</code></pre>
+</div>
+</div></div>
+</section>
+<section id="two-more-filing-waves" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="two-more-filing-waves"><span class="header-section-number">5</span> Two more filing waves</h2>
+<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="cell-fig-waves" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:04.912498Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:04.911751Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:05.302345Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:05.299956Z&quot;}}" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>waves <span class="op">=</span> {<span class="st">"Infusion pumps (FRN)"</span>: ([<span class="st">"FRN"</span>], <span class="st">"2021-01"</span>, <span class="st">"2022-12"</span>, <span class="dv">160_000</span>),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Glucose monitors (QBJ, QLG, PZE)"</span>: ([<span class="st">"QBJ"</span>, <span class="st">"QLG"</span>, <span class="st">"PZE"</span>], <span class="st">"2025-01"</span>, <span class="st">"2026-10"</span>, <span class="dv">170_000</span>)}</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">6.5</span>, <span class="fl">2.9</span>))</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>fig.subplots_adjust(left<span class="op">=</span><span class="fl">0.08</span>, right<span class="op">=</span><span class="fl">0.99</span>, bottom<span class="op">=</span><span class="fl">0.16</span>, top<span class="op">=</span><span class="fl">0.74</span>, wspace<span class="op">=</span><span class="fl">0.18</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (name, (codes, start, end, top)) <span class="kw">in</span> <span class="bu">zip</span>(axes, waves.items()):</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> timing[timing.product_code.isin(codes)].groupby(<span class="st">"month"</span>, as_index<span class="op">=</span><span class="va">False</span>)[COLS].<span class="bu">sum</span>()</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> full_months(sub, start, end, COLS)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    stacked(ax, rows, TIMING, width<span class="op">=</span><span class="fl">0.8</span>, gap<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    month_axis(ax, rows.month.tolist())</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim(<span class="dv">0</span>, top <span class="op">*</span> <span class="fl">1.04</span>)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    ticks <span class="op">=</span> <span class="bu">range</span>(<span class="dv">0</span>, top, <span class="dv">50_000</span>)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    ax.set_yticks(ticks, [compact(v) <span class="cf">for</span> v <span class="kw">in</span> ticks])</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    ax.set_title(name, fontsize<span class="op">=</span><span class="dv">9</span>, color<span class="op">=</span>INK, loc<span class="op">=</span><span class="st">"left"</span>, pad<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> flags[flags.product_code.isin(codes) <span class="op">&amp;</span> (flags.month <span class="op">&gt;=</span> start) <span class="op">&amp;</span> (flags.month <span class="op">&lt;=</span> end)]</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    flag_row(ax, rows.month.tolist(), f.month, y<span class="op">=</span>top <span class="op">*</span> <span class="fl">0.97</span>, label<span class="op">=</span><span class="st">""</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>unit_label(fig, axes[<span class="dv">0</span>], <span class="st">"Reports per month"</span>, dy<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>key(fig, [(label, color) <span class="cf">for</span> _, label, color <span class="kw">in</span> TIMING], x<span class="op">=</span><span class="fl">0.05</span>, y_from_top<span class="op">=</span><span class="fl">0.06</span>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-waves" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-waves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="">
+<a href="02-spike-detector_files/figure-html/fig-waves-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Two more filing waves. Monthly reports for infusion pumps (FRN) in 2021–2022 and for three glucose-monitor codes (QBJ, QLG, PZE) in 2025–2026, by time from the event to FDA’s receipt. Ticks along the top mark flagged months."><img src="02-spike-detector_files/figure-html/fig-waves-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-waves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: <strong>Two more filing waves.</strong> Monthly reports for infusion pumps (FRN) in 2021–2022 and for three glucose-monitor codes (QBJ, QLG, PZE) in 2025–2026, by time from the event to FDA’s receipt. Ticks along the top mark flagged months.
+</figcaption>
+</figure>
+</div>
+</div>
+</div></div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="7a8e0c96" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-09T19:43:05.305387Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-09T19:43:05.305005Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-09T19:43:05.320105Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-09T19:43:05.318998Z&quot;}}" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>frn <span class="op">=</span> flags[(flags.product_code <span class="op">==</span> <span class="st">"FRN"</span>) <span class="op">&amp;</span> flags.month.between(<span class="st">"2021-12"</span>, <span class="st">"2022-06"</span>)]</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"FRN Dec 2021-Jun 2022: </span><span class="sc">{</span><span class="bu">len</span>(frn)<span class="sc">}</span><span class="ss"> flags (</span><span class="sc">{</span>frn<span class="sc">.</span>spike_class<span class="sc">.</span>unique()<span class="sc">}</span><span class="ss">), </span><span class="sc">{</span>frn<span class="sc">.</span>reports<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss"> reports, "</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span>frn<span class="sc">.</span>undated<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss"> undated (</span><span class="sc">{</span>frn<span class="sc">.</span>undated<span class="sc">.</span><span class="bu">sum</span>() <span class="op">/</span> frn<span class="sc">.</span>reports<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.0%}</span><span class="ss">), "</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"top text share </span><span class="sc">{</span>frn<span class="sc">.</span>top_text_share<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.0%}</span><span class="ss">-</span><span class="sc">{</span>frn<span class="sc">.</span>top_text_share<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.0%}</span><span class="ss">"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> flags[flags.product_code.isin([<span class="st">"QBJ"</span>, <span class="st">"QLG"</span>, <span class="st">"PZE"</span>]) <span class="op">&amp;</span> (flags.month <span class="op">&gt;=</span> <span class="st">"2026-01"</span>)]</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"glucose monitors 2026: </span><span class="sc">{</span><span class="bu">len</span>(g)<span class="sc">}</span><span class="ss"> flags (</span><span class="sc">{</span>g<span class="sc">.</span>spike_class<span class="sc">.</span>unique()<span class="sc">}</span><span class="ss">), </span><span class="sc">{</span>g<span class="sc">.</span>reports<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss"> reports, "</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span>g<span class="sc">.</span>old<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss"> old"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>FRN Dec 2021-Jun 2022: 7 flags (&lt;StringArray&gt;
+['mixed']
+Length: 1, dtype: str), 820,418 reports, 605,181 undated (74%), top text share 50%-86%
+glucose monitors 2026: 10 flags (&lt;StringArray&gt;
+['batch_filing']
+Length: 1, dtype: str), 461,225 reports, 309,694 old</code></pre>
+</div>
+</div></div>
+</section>
+     </main>
+<!-- /main column -->  <footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-title">Signal or Paperwork?</div>
+      <div>DSAN 6000 final project · Georgetown University · December 2026</div>
+    </div>
+    <div>
+      <div>Data: <a href="https://open.fda.gov/apis/device/event/">openFDA device adverse event reports (MAUDE)</a>, public.</div>
+      <div>Counts are reports, not events or failure rates.</div>
+    </div>
+  </div>
+</footer>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Quarto places included HTML inside the article column; move the footer to the end of the page so it
+    // spans the full width.
+    const footer = document.querySelector(".site-footer");
+    if (footer) document.body.appendChild(footer);
+
+    // Quarto links only the first figure embedded from each notebook to its source. Link the rest the same
+    // way, reading the notebook name from the figure's image path (notebooks-<name>-fig-<label>-output-N.png).
+    const titles = {};
+    document.querySelectorAll("a.quarto-notebook-link").forEach((a) => {
+      const m = (a.getAttribute("href") || "").match(/notebooks\/(.+?)-preview\.html/);
+      if (m) titles[m[1]] = a.textContent;
+    });
+    document.querySelectorAll(".quarto-embed-nb-cell").forEach((cell) => {
+      if (cell.querySelector("a.quarto-notebook-link")) return;
+      const img = cell.querySelector("img");
+      const fig = cell.querySelector(".quarto-float[id^='fig-']");
+      const m = img && (img.getAttribute("src") || "").match(/notebooks-(.+?)-fig-/);
+      if (!fig || !m || !titles[m[1]]) return;
+      const a = document.createElement("a");
+      a.className = "quarto-notebook-link";
+      a.href = `notebooks/${m[1]}-preview.html#cell-${fig.id}`;
+      a.textContent = titles[m[1]];
+      cell.appendChild(a);
+    });
+  });
+</script>  <script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>  </div> <!-- /content -->  <script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script> 
+  
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

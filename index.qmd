@@ -1,0 +1,1018 @@
+---
+title: "Signal or Paperwork?"
+subtitle: "What 26.8 million FDA medical-device reports reveal about patient harm and how it gets filed"
+author:
+  - Yi-Ting Chin
+  - Jiayuan Gong
+  - Vinny Turtora
+  - Younghoon Kim
+date: 2026-12-13
+date-format: long
+affiliation-name: Georgetown University
+course: DSAN 6000
+abstract: >
+  The U.S. Food and Drug Administration has published 26.8 million medical-device
+  adverse event reports (MAUDE), about 170 GB of raw JSON. A safety team that
+  watches these reports must decide which jumps in volume mean new harm and which
+  are only paperwork. We built a Spark pipeline on AWS, with small t3.large nodes and
+  S3, that turns the raw files into one Parquet table, and we used it to answer three
+  questions. First, which devices show unusual jumps in reports? A robust spike detector
+  flagged 3,935 device-months, and 53% did not recur when the screen counted only recent
+  events. The batch-filing class accounted for 43.8% of all flags. Second, is the harm in
+  the text? A logistic regression model on the report narrative finds 90.4% of deaths in
+  2024–2025 reports, against 31.4% for device fields alone. When we read 100 Malfunction
+  reports that the model scored as harmful, about half described patient harm, and serious
+  harm was more common among the top-scoring reports (40% vs. 12%). Third, can we find
+  similar past reports? Vector search and BM25 keyword search performed similarly on the
+  evaluated index (47.6% vs. 46.9% Hit@5), and both beat random search (7.0%). About half
+  of all narratives are exact copies of other reports, and this affects all three results.
+  MAUDE counts reports, not events, and has no count of devices in use, so our results
+  describe patterns in reporting, not failure rates.
+---
+
+::: {.content-visible when-format="html"}
+::: {.stat-grid}
+::: {.stat}
+[26.8M]{.stat-value}
+[FDA device reports from 1991 to October 2026, about 170 GB of raw JSON]{.stat-label}
+:::
+
+::: {.stat .paper}
+[53%]{.stat-value}
+[of flagged volume spikes do not recur when only recent events count]{.stat-label}
+:::
+
+::: {.stat .harm}
+[90.4%]{.stat-value}
+[of 2024–2025 deaths found from the narrative text alone (device fields: 31.4%)]{.stat-label}
+:::
+
+::: {.stat .signal}
+[49%]{.stat-value}
+[of event narratives are exact copies of another report's text]{.stat-label}
+:::
+:::
+:::
+
+# Introduction {#sec-introduction}
+
+Between January 2013 and October 2014, FDA received 17,084 adverse event reports about one kind of device:
+liquid concentrate for hemodialysis (product code KPO). The reports included 13,325 deaths, 48% of all death
+reports in the months our spike detector flagged between 2010 and 2026. A safety reviewer who saw only these
+counts would see an alarm. But 94% of those reports described events that happened more than 90 days before FDA
+received them (@fig-kpo). The receipt dates show a wave of delayed reports about older events. This is the
+question behind our project: when there are more reports, are more people hurt, or is it just more paperwork?
+
+{{< embed notebooks/02-spike-detector.ipynb#fig-kpo >}}
+
+We put ourselves in the place of a post-market surveillance team at a device maker or at FDA. Every week,
+thousands of new reports arrive. Each one has structured fields (device, manufacturer, event type, dates) and a
+free-text narrative. Nobody can read them all, so the team relies on counts, labels and search. We used the full
+history of FDA's MAUDE database, 26.8 million reports, to ask three questions that such a team asks.
+
+::: {.content-visible when-format="html"}
+::: {.question-grid}
+::: {.question .q1}
+[Story 1 · Spikes]{.q-kicker}
+[Is this spike real?]{.q-title}
+[Which devices show unusual jumps in report volume, and are those jumps new events or late filings?]{.q-body}
+
+[Section 5 →](#sec-spikes)
+:::
+
+::: {.question .q2}
+[Story 2 · Severity]{.q-kicker}
+[Is the harm in the text?]{.q-title}
+[Can a model find severe reports from the narrative alone, and what do its "false alarms" describe?]{.q-body}
+
+[Section 6 →](#sec-severity)
+:::
+
+::: {.question .q3}
+[Story 3 · Search]{.q-kicker}
+[Have we seen this before?]{.q-title}
+[Given a new report, can we find similar past reports, and does a cheap keyword search keep up?]{.q-body}
+
+[Section 7 →](#sec-retrieval)
+:::
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+1. Which devices show unusual jumps in report volume, and are those jumps new events? (@sec-spikes)
+2. Can a model find severe reports from the narrative text? (@sec-severity)
+3. Given a new report, can we find similar past reports? (@sec-retrieval)
+:::
+
+One finding ties the three together. About half of all narratives are exact copies of another report's text,
+because manufacturers file many reports from templates. These copies inflate counts, blur labels and make search
+look easier than it is, so we measured them and took them into account in every analysis. Our contributions are:
+
+- **A Spark pipeline on AWS** that turns about 170 GB of raw JSON into an analysis-ready table on small machines
+  with 8 GB of memory (@sec-pipeline).
+- **A spike detector that separates new events from late batch filings.** More than half of the receipt flags
+  did not recur under the recent-event screen.
+- **A narrative-text severity model** that finds 90% of deaths, and a manual review that shows what its "false
+  alarms" among Malfunction reports actually describe.
+- **A comparison of vector search and keyword search** for finding similar reports across all product codes.
+
+@sec-data describes the data, @sec-pipeline the pipeline and @sec-eda the exploratory findings that shaped the
+analysis. @sec-spikes, @sec-severity and @sec-retrieval answer the three questions. @sec-discussion turns the
+results into recommendations, and @sec-limits lists what the data cannot tell us.
+
+# Data {#sec-data}
+
+We used the openFDA device adverse event data, which is FDA's MAUDE database (Manufacturer and User Facility
+Device Experience) [@fda2026event]. It is public and needs no login or key. openFDA publishes it as 378 zipped
+JSON files, split by the quarter in which FDA received the reports. Our copy covers every report received from
+1991 to October 2026: 26,849,547 reports (@tbl-data).
+
+| Item | Value |
+|:---|:---|
+| Reports | 26,849,547 |
+| Years received | 1991 to October 2026 |
+| Raw files | 378 zipped JSON files |
+| Size, zipped | 18.9 GB |
+| Size, unzipped JSON | About 170 GB |
+| Restaged as gzipped JSON Lines | 18.3 GB |
+| Flattened Parquet (zstd) | 5.57 GB, 141 partitions |
+| 2025 split, Death or Injury vs. Malfunction | 40% / 60% (deaths 0.46%) |
+| Reports received in 2015 or later | 84% |
+
+: The data at a glance. {#tbl-data}
+
+**What a report contains.** Each report is one nested JSON record. The top level has the report key, the dates
+the event happened and FDA received it, the event type (Death, Injury or Malfunction), the report source and the
+manufacturer. A device list holds the brand, generic name, product code and device class. A patient list holds
+age, sex, problems and outcomes. `product_problems` holds coded problem terms, such as "Failure to
+Osseointegrate." `mdr_text` holds the free-text narratives: the description of the event and the manufacturer's
+narrative. Every value arrives as a string, including dates and ages.
+
+::: {.content-visible when-format="html"}
+::: {.column-margin .definition}
+**Product code.** FDA's three-letter code for a kind of device, such as KPO for dialysate concentrate or FRN for
+infusion pumps. Spikes are counted per product code.
+:::
+:::
+
+**Who reports.** Manufacturers must report deaths, serious injuries and malfunctions, and they filed 93% of 2025
+reports. Hospitals and other user facilities, distributors and voluntary reporters (patients and clinicians) file
+the rest. Reporting grew fast: 303,000 reports in 2010 against 2.89 million in 2025 (@fig-volume).
+
+{{< embed notebooks/01-reporting-landscape.ipynb#fig-volume >}}
+
+**Caveats that shape every result.**
+
+- **The unit is the report, not the event.** One event can lead to several reports (manufacturer, hospital,
+  follow-ups). Our proposal planned to deduplicate events with the `event_key` field, but `event_key` is blank in
+  all 26.8 million reports. We could not merge reports into events, so every count in this report is a count of
+  reports.
+- **There is no denominator.** MAUDE does not record how many devices are in use, so it cannot give failure
+  rates, as FDA itself warns [@fda2026mdr]. A rise in reports is a rise in reporting.
+- **Reports are dated by receipt.** FDA counts a report in the month it arrives, which can be months or years
+  after the event. This matters most for spikes (@sec-spikes).
+- **Fields are often blank.** The event date is filled in 86% of reports, patient age in 65% and patient sex in
+  55% (mostly blank before 2022). Field completeness by year is in Appendix B (@fig-completeness).
+- **2026 is partial.** Our data ends in October 2026, and many narratives for July–October 2026 had not yet
+  arrived (@sec-limits).
+
+# Big-data pipeline: Spark on AWS {#sec-pipeline}
+
+## Why Spark
+
+The raw data is about 170 GB of JSON. The largest machine our AWS Learner Lab accounts allow is a t3.large, with
+2 virtual CPUs and 8 GB of memory, and a session ends after four hours. The data cannot fit in memory on one
+machine, so the large report-level transformations use Apache Spark [@zaharia2016spark] with Amazon S3. Raw
+staging, embedding and search evaluation run outside Spark. Only small aggregate tables reach pandas for plotting.
+
+We ran Spark 4.3.0 with Java 21 in two ways. Single-machine jobs used Spark's local mode with two cores. The
+largest jobs used a standalone cluster of t3.large nodes: one master and three or four workers. Our four team
+members each had a separate Learner Lab account, and the accounts cannot share machines or budgets. We kept the
+data in one team bucket and gave the other accounts read access with a bucket policy, so a teammate could run a
+cluster in their own account and write results to their own bucket.
+
+## The pipeline
+
+@fig-pipeline shows the stages and @tbl-pipeline lists where each ran and how long it took. Stages are numbered by
+order and can be run again safely: each skips finished work and overwrites only its own outputs.
+
+![**One table feeds every analysis.** The openFDA files are staged to S3, flattened once into Parquet with Spark, and then read by one job per question. Accent colors mark the question each stage serves.](figures/pipeline.svg){#fig-pipeline width=100% fig-alt="Pipeline diagram. 378 zipped openFDA files are staged to S3 as gzipped JSON Lines (stage 01, Python), flattened with Spark into a Parquet table of 26.8 million rows (stage 02), and read by four Spark jobs: EDA tables (04), the spike detector (10), the severity model (09) and text cleaning (06). Text cleaning feeds embedding (07) and the search evaluation (08), which run in plain Python."}
+
+| Stage | Input or output | Execution | Wall time |
+|:---|:---|:---|:---|
+| 01 Stage raw | 378 zips → gzipped JSON Lines, 18.3 GB | One t3.large, four threads | ~100 min |
+| 02 Flatten | Nested JSON → Parquet, 5.57 GB | Spark local[2] | 59 min |
+| 03 EDA, 2023 | 2.34M reports | Spark, three workers | 373 tasks, zero failures |
+| 04 Aggregates | 26.8M reports → 25 summary tables | Spark local[2] | 35 min |
+| 06 Retrieval candidates | 26.8M reports → 14.6M distinct cleaned texts | Spark, four workers | 18.6 min |
+| 07 Embed and index | 50,000 texts → 177 MB LanceDB index | Master, two threads | 2 h 9 min |
+| 08 Evaluate retrieval | 2,827 held-out queries, three methods | One t3.large | 9.8 min |
+| 09 Severity classifier | 10.2M train and 5.5M test reports, three models | Spark, three workers | 42.8 min |
+| 10 Spike detector | 25.4M reports → 3,935 flags | Spark local[2] | 29.1 min |
+
+: Pipeline stages and full runs. Stage 03 reports task counts because the wall time is unavailable. {#tbl-pipeline}
+
+**Staging and flattening.** Stage 01 copies each openFDA file into S3 as gzipped JSON Lines, one report per line.
+Stage 02 flattens the nested records into one row per report and writes Parquet, partitioned by the source
+quarter. The result is a 5.57 GB table that every later stage reads. Stage 04 builds 25 summary tables for the
+exploratory analysis in one pass. The three analyses (stages 06–10) are described in @sec-spikes, @sec-severity
+and @sec-retrieval.
+
+## What we wrestled with
+
+Most of the engineering work was making 170 GB of JSON fit through 8 GB machines and four-hour sessions.
+@tbl-engineering lists the problems and our fixes.
+
+| Problem | Fix |
+|:---|:---|
+| Unsplittable bulk JSON objects | Restage as gzipped JSON Lines |
+| Schema inference requires a full scan | Use an explicit string schema and parse dates and numbers |
+| Empty device arrays under Spark ANSI mode | Use safe element access and coalesce empty arrays |
+| Four-hour Learner Lab sessions | Write source periods in batches and resume from completion markers |
+| Repeated scans for 25 EDA tables | Cache a narrow projection on disk |
+| Memory-backed Spark scratch space | Set `SPARK_LOCAL_DIRS` to disk on each worker |
+| Separate AWS accounts | Grant cross-account S3 access through a bucket policy |
+
+: Engineering problems and fixes. {#tbl-engineering}
+
+Two of these cost us full runs. First, an openFDA file is one large JSON object, not one record per line. Spark
+must read such a file whole on a single core, so we restaged every file as JSON Lines before any Spark work.
+Second, our first flatten job wrote the whole table in one step, and a four-hour session limit could end it before
+it finished. We rebuilt it to work in batches of about 1 GB, write each source quarter as its own partition and
+leave a marker when a quarter is done. A stopped run now resumes where it left off.
+
+The all-code retrieval job (stage 06) first failed on the cluster with the error `Disk quota exceeded`. Spark
+writes temporary shuffle files to `/tmp`, which on these machines is held in memory. Pointing Spark's scratch
+space to disk on every worker fixed it, and the rerun used all four workers (@fig-tasks).
+
+{{< embed notebooks/01-reporting-landscape.ipynb#fig-tasks >}}
+
+## What did not scale
+
+Embedding narratives (stage 07) runs as plain Python on the master, not in Spark. On a t3.large it embedded about
+11 texts per second. Embedding all 10.65 million distinct past narratives at that speed would take about 11 days,
+so we embedded 50,000 (@sec-retrieval). Wrapping the model in a Spark `pandas_udf` would spread this work across
+workers; we did not build that.
+
+## Cost
+
+We estimate cost from instance hours at the public on-demand price for a t3.large ($0.0832 per hour); this is an
+estimate, not a bill. Most jobs ran on one to five t3.large machines for under an hour. The longest job, stage 07,
+ran for 2 hours 9 minutes: about $0.18 for the master, or $0.90 if the four idle workers are counted.
+
+# What the exploratory analysis showed {#sec-eda}
+
+We first explored one quarter and then one full year (2023) on the cluster, and then built summary tables for all
+26.8 million reports. Four findings shaped the rest of the project.
+
+**1. Reporting is recent and comes from manufacturers.** 84% of all reports arrived in 2015 or later. Yearly
+volume grew from 303,000 in 2010 to 2.89 million in 2025 (@fig-volume), and manufacturers filed 93% of 2025
+reports. Large single-device filings drive many of the biggest months: infusion pumps in 2022, dental implants in
+2025 and glucose monitors in 2026.
+
+**2. Narratives are heavily copied.** 49% of event narratives exactly match another report's text. 73 texts each
+appear at least 10,000 times and together cover 17% of reports. The most common text, a recall clean-up statement
+for an infusion pump, appears 640,832 times. Copying has grown over time: about 20% of narratives were copies in
+the late 2000s, against 55% in 2025 (@fig-copies). It is also concentrated. Within each product code, 43% of
+usable reports repeat a text already filed under the same code, and three codes hold 59% of those repeats: dental
+implants (DZE), continuous glucose monitors (QBJ) and infusion pumps (FRN) (@fig-copy-codes). Ten of the 14 codes
+where 80% or more of reports are repeats are diabetes devices. This matters for all three questions. Copies
+inflate report counts, they appear in both training and test data, and the same template can be filed under
+different event types.
+
+{{< embed notebooks/01-reporting-landscape.ipynb#fig-copies >}}
+
+{{< embed notebooks/01-reporting-landscape.ipynb#fig-copy-codes >}}
+
+**3. Many reports arrive late.** The median time from event to FDA receipt is about 27 days, but one in ten 2025
+reports with an event date arrived more than 200 days after the event. Late reports can create spikes on their
+own. In August 2023, reports about permanent pacemaker leads (DTB) tripled, from 2,667 to 8,403. Reports of events
+from the past 90 days stayed flat (2,034 to 2,013), and 76% of the August reports had old or missing event dates.
+Two related cardiac codes (LWS, NVN) show the same pattern in the same month (@fig-dtb).
+
+{{< embed notebooks/01-reporting-landscape.ipynb#fig-dtb >}}
+
+**4. A simple spike screen is misleading.** A first, simple screen flagged 4,206 product-code months, and more
+than a third of the flags (37%) disappeared when only recent events were counted. This led us to build a detector
+that looks at event timing and narrative copies, not only at counts. The final detector, with stricter rules, is
+in @sec-spikes.
+
+**What we changed because of the EDA.** We count reports by event timing as well as by receipt date
+(@sec-spikes). We deduplicate narratives before building a search index, which removes about a quarter of the text
+to embed (@sec-retrieval). We split training and test data by time, and we score narratives seen in training
+separately from new ones (@sec-severity).
+
+# Which devices show unusual jumps in report volume? {#sec-spikes .story .story-1}
+
+Every number in this section comes from one full-history run of the spike detector.
+
+## Data and method
+
+The detector reads every report received from January 2010 to October 2026 that has a valid three-letter product
+code: 25,418,319 reports on 4,203 product codes. One Spark pass counts reports per product code and receipt month.
+The same pass also counts each month's reports by event timing: *recent* (event within 90 days of receipt), *old*
+(more than 90 days) and *undated* (no valid event date). These counts match the EDA table `code_month_lag` in
+every month. The run took 29.1 minutes on one t3.large (Spark `local[2]`); 28.4 minutes of that was the Spark
+pass.
+
+A code-month is flagged when all three conditions hold:
+
+- the count is more than 3 robust standard deviations above the median of the previous 24 months;
+- the month has at least 50 reports;
+- the count is at least twice that median.
+
+For a product code with $x_t$ reports in month $t$ and median $m_t$ over the previous 24 months, the robust score is
+
+$$
+z_t = \frac{x_t - m_t}{\max\left(1.4826 \cdot \operatorname{MAD}_t,\ \sqrt{m_t}\right)},
+$$
+
+where $\operatorname{MAD}_t$ is the median absolute deviation over the same 24 months. The month is flagged when
+$z_t > 3$, $x_t \ge 50$ and $x_t \ge 2 m_t$.
+
+::: {.content-visible when-format="html"}
+::: {.column-margin .definition}
+**Why a robust score?** A mean and standard deviation are pulled up by the very spikes they are meant to find. The
+median and MAD are not, and the √median floor keeps small, noisy codes from flagging on a handful of reports.
+:::
+:::
+
+A code needs 12 months of history before it can flag. Months before a code's first report count as missing, not
+zero, so a new code does not flag against a zero baseline.
+
+MAUDE counts reports by the date FDA received them, not the date of the event. A manufacturer that files a backlog
+of old complaints in one month produces a spike in receipts but no surge in events. Each flag therefore gets one of
+four classes (@tbl-spike-rules).
+
+| Class | Recent-event screen | Batch indicator |
+|:---|:---|:---|
+| New events | Passes | Absent |
+| Mixed | Passes | Present |
+| Batch filing | Does not pass | Present |
+| Unclear | Does not pass | Absent |
+
+: Classification of receipt-month flags. The batch indicator is present when at least half of reports are old or undated, or when at least half of available narratives share the same cleaned text. {#tbl-spike-rules}
+
+## Results
+
+The detector screened 563,939 code-months (codes with 12 or more months of history). 32,539 of them had 50 or more
+reports. It flagged 3,935 code-months on 632 product codes (@tbl-flags, @fig-flag-classes).
+
+| Class | Flags | Codes | Reports | Old | Undated | Death reports | Event-date spike |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| New events | 1,494 | 315 | 1,338,797 | 14.5% | 4.0% | 3,274 | 68% |
+| Mixed | 346 | 123 | 1,433,137 | 33.6% | 49.2% | 3,437 | 55% |
+| Batch filing | 1,725 | 510 | 1,493,145 | 50.6% | 26.4% | 20,172 | 10% |
+| Unclear | 370 | 214 | 141,289 | 25.3% | 8.6% | 1,101 | 33% |
+
+: Spike-screen results by flag class. {#tbl-flags}
+
+{{< embed notebooks/02-spike-detector.ipynb#fig-flag-classes >}}
+
+- **The recent-event screen did not reproduce 53% of receipt flags.** 2,095 of 3,935 flags (53%) do not flag again
+  when only recent events count. This group includes 1,725 batch-filing flags (43.8% of all 3,935 flags) and 370
+  unclear flags. In flagged months, 2,631,672 of 4,406,368 reports (60%) describe events more than 90 days old or
+  have no event date.
+- **The classes agree with event dates.** The last column of @tbl-flags checks each flag against a spike in the
+  same code's event-month series, in the same month or the 3 months before. 68% of new-event flags have one,
+  against 10% of batch filings. The event-month check uses another time series built from the same underlying
+  reports.
+- **2026 has the most flags of any year** (438 of 3,935), including 178 classified as batch filings
+  (@fig-flags-by-year). Across all receipts, 26.5% of January–October 2026 reports describe events more than 90
+  days old, against 12–21% in every year from 2010 to 2025 (@fig-late-share). Three glucose-monitor codes (QBJ,
+  QLG, PZE) filed 378,231 such reports in 2026, against 10,901 in 2025. Without them, 2026's share is 19%.
+
+{{< embed notebooks/02-spike-detector.ipynb#fig-flags-by-year >}}
+
+{{< embed notebooks/02-spike-detector.ipynb#fig-late-share >}}
+
+## Case studies
+
+- **KPO, liquid dialysate concentrate for hemodialysis, January 2013–October 2014.** 18 flagged months, 17,084
+  reports and 13,325 deaths: 48% of all deaths in flagged months. 16,010 of the reports (94%) describe events more
+  than 90 days old. The peak, August 2014, had 2,934 reports against a median of 260 (@fig-kpo). The openFDA recall
+  file [@fda2026recall] lists two Fresenius Medical Care recalls of KPO products in March 2012, 10 to 31 months
+  before the wave. MAUDE does not say what prompted the wave.
+- **FRN, infusion pumps, December 2021–June 2022 (mixed).** 820,418 reports in seven months. 605,181 of them (74%)
+  have no event date, and in each month 50–86% of the narratives are one identical text (the remediation text
+  found in the EDA) (@fig-waves).
+- **Glucose monitors (QBJ, QLG, PZE), January–September 2026 (batch filing).** Ten flagged months with 461,225
+  reports, 309,694 of them about events more than 90 days old (@fig-waves).
+- **DTB, LWS and NVN, August 2023 (batch filing).** For DTB, total reports rose from a median of 1,669 to 8,403,
+  but reports of recent events stayed flat (2,013). 76% of DTB's August reports were old or undated (@fig-dtb).
+
+{{< embed notebooks/02-spike-detector.ipynb#fig-waves >}}
+
+::: {.content-visible when-format="html"}
+::: {.explorer}
+[Interactive]{.explorer-kicker}
+
+[Explore the flags yourself]{.explorer-title}
+
+[Pick a product code to see its reports per month by event timing. Dots above the bars mark the months the detector flagged, colored by class; hover a month for its counts. The list holds 39 codes: the case studies and the codes with the most flagged reports, flags or deaths, sorted by flagged reports.]{.explorer-note}
+
+```{ojs}
+//| echo: false
+flagsRaw = FileAttachment("frozen/spike_flags.csv").csv()
+timingRaw = FileAttachment("frozen/code_month_timing.csv").csv()
+codesRaw = FileAttachment("frozen/flagged_codes.csv").csv()
+
+classInfo = new Map([
+  ["new_events", {label: "New events", color: "#1F6FB2"}],
+  ["mixed", {label: "Mixed", color: "#64A8E8"}],
+  ["batch_filing", {label: "Batch filing", color: "#D08A1E"}],
+  ["unclear", {label: "Unclear", color: "#9AA5B4"}]
+])
+
+timingInfo = [
+  {key: "recent", label: "Event within 90 days of receipt", color: "#1F6FB2"},
+  {key: "old", label: "Event more than 90 days earlier", color: "#D08A1E"},
+  {key: "undated", label: "No event date", color: "#9AA5B4"}
+]
+
+explorerCodes = codesRaw
+  .filter(d => d.in_explorer === "True")
+  .map(d => ({code: d.product_code, name: d.device_name, flags: +d.flags, reports: +d.reports, deaths: +d.deaths}))
+  .sort((a, b) => d3.descending(a.reports, b.reports))
+
+shortName = (name, max = 52) => name.length > max ? name.slice(0, max - 2).trimEnd() + "…" : name
+```
+
+```{ojs}
+//| echo: false
+viewof code = Inputs.select(explorerCodes.map(d => d.code), {
+  label: "Product code",
+  value: "KPO",
+  width: Math.min(width - 150, 520),
+  format: c => {
+    const d = explorerCodes.find(e => e.code === c);
+    return `${c} · ${shortName(d.name)} (${d.flags} ${d.flags === 1 ? "flag" : "flags"})`;
+  }
+})
+```
+
+```{ojs}
+//| echo: false
+series = {
+  const rows = new Map(timingRaw.filter(d => d.product_code === code).map(d => [d.month, d]));
+  const flagged = new Map(flagsRaw.filter(d => d.product_code === code).map(d => [d.month, d]));
+  const out = [];
+  for (let y = 2010; y <= 2026; y++) {
+    for (let m = 1; m <= 12; m++) {
+      if (y === 2026 && m > 10) break;
+      const key = `${y}-${String(m).padStart(2, "0")}`;
+      const r = rows.get(key);
+      const f = flagged.get(key);
+      out.push({
+        month: key,
+        date: new Date(Date.UTC(y, m - 1, 1)),
+        recent: r ? +r.recent : 0,
+        old: r ? +r.old : 0,
+        undated: r ? +r.undated : 0,
+        deaths: r ? +r.deaths : 0,
+        reports: r ? +r.reports : 0,
+        flag: f ? f.spike_class : null,
+        baseline: f ? +f.baseline_median : null
+      });
+    }
+  }
+  return out;
+}
+
+stackedRows = series.flatMap(d => timingInfo.map(t => ({date: d.date, timing: t.label, count: d[t.key]})))
+
+yMax = d3.max(series, d => d.reports) || 1
+
+monthName = d => d.date.toLocaleDateString("en-US", {month: "long", year: "numeric", timeZone: "UTC"})
+
+Plot.plot({
+  width: Math.min(width, 700),
+  height: 320,
+  marginLeft: 56,
+  marginTop: 34,
+  marginBottom: 32,
+  style: {fontFamily: "Inter, system-ui, sans-serif", fontSize: "12px", color: "#5B6676", background: "transparent"},
+  x: {type: "utc", label: null, domain: [new Date(Date.UTC(2010, 0, 1)), new Date(Date.UTC(2026, 10, 1))]},
+  y: {grid: true, label: "Reports per month", domain: [0, yMax * 1.12], tickFormat: "~s", nice: false},
+  color: {domain: timingInfo.map(t => t.label), range: timingInfo.map(t => t.color), legend: true},
+  marks: [
+    Plot.rectY(stackedRows, {x: "date", interval: "month", y: "count", fill: "timing",
+                             insetLeft: width > 560 ? 0.4 : 0, insetRight: width > 560 ? 0.4 : 0}),
+    ...[...classInfo].map(([key, info]) => Plot.dot(series.filter(d => d.flag === key), {
+      x: d => new Date(d.date.getTime() + 14 * 864e5), y: yMax * 1.06, r: 3.6, fill: info.color, stroke: "white", strokeWidth: 1.2
+    })),
+    Plot.ruleY([0], {stroke: "#C9D0D9"}),
+    Plot.tip(series, Plot.pointerX({
+      x: d => new Date(d.date.getTime() + 14 * 864e5),
+      y: "reports",
+      title: d => [
+        monthName(d),
+        `${d3.format(",")(d.reports)} reports`,
+        `Recent events: ${d3.format(",")(d.recent)}`,
+        `Old events: ${d3.format(",")(d.old)}`,
+        `No event date: ${d3.format(",")(d.undated)}`,
+        `Filed as deaths: ${d3.format(",")(d.deaths)}`,
+        d.flag ? `Flagged: ${classInfo.get(d.flag).label.toLowerCase()} (baseline median ${d3.format(",.0f")(d.baseline)})` : "Not flagged"
+      ].join("\n")
+    }))
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+explorerSummary = {
+  const meta = explorerCodes.find(d => d.code === code);
+  const f = flagsRaw.filter(d => d.product_code === code);
+  const counts = d3.rollup(f, v => v.length, d => d.spike_class);
+  const parts = [...classInfo].filter(([k]) => counts.get(k)).map(([k, info]) => `${counts.get(k)} ${info.label.toLowerCase()}`);
+  const reports = d3.sum(f, d => +d.reports);
+  const late = d3.sum(f, d => +d.old + +d.undated);
+  const deaths = d3.sum(f, d => +d.deaths);
+  const key = [...classInfo].map(([k, info]) =>
+    htl.html`<span style="white-space:nowrap;margin-right:0.9rem;"><svg width="10" height="10" style="vertical-align:-1px;margin-right:0.3rem;"><circle cx="5" cy="5" r="5" fill="${info.color}"></circle></svg>${info.label}</span>`);
+  return htl.html`<div class="explorer-summary">
+    <div><strong>${code}</strong> · ${meta.name}. ${f.length} flagged ${f.length === 1 ? "month" : "months"} (${parts.join(", ")}).
+    In those months, ${d3.format(".0%")(late / reports)} of ${d3.format(",")(reports)} reports were about old or undated events, and ${d3.format(",")(deaths)} were filed as deaths.</div>
+    <div style="margin-top:0.5rem;font-size:0.82rem;color:#5B6676;">Flagged months: ${key}</div>
+  </div>`;
+}
+```
+:::
+
+::: {.callout-note collapse="true" title="Browse all 3,935 flags"}
+Every flagged product-code month, with its class, report count and the share of reports that were old or undated.
+Search by product code, device name or class.
+
+```{ojs}
+//| echo: false
+nameOf = new Map(codesRaw.map(d => [d.product_code, d.device_name]))
+
+flagTable = flagsRaw.map(d => ({
+  month: d.month,
+  code: d.product_code,
+  device: shortName(nameOf.get(d.product_code) ?? "", 34),
+  class: classInfo.get(d.spike_class).label,
+  reports: +d.reports,
+  baseline: +d.baseline_median,
+  late: (+d.old + +d.undated) / +d.reports,
+  deaths: +d.deaths
+}))
+
+viewof flagQuery = Inputs.search(flagTable, {placeholder: "Search code, device or class", label: "Search"})
+
+Inputs.table(flagQuery, {
+  columns: ["month", "code", "device", "class", "reports", "late", "deaths"],
+  header: {month: "Month", code: "Code", device: "Device", class: "Class", reports: "Reports",
+           late: "Old/undated", deaths: "Deaths"},
+  format: {reports: d3.format(","), late: d3.format(".0%"), deaths: d3.format(",")},
+  layout: "auto",
+  sort: "reports",
+  reverse: true,
+  rows: 14
+})
+```
+:::
+:::
+
+## Do spikes come before recalls?
+
+Not in a way we can measure at the product-code level. We joined the openFDA recall file (59,908 recalled
+products; 26,353 recall events with a valid code and date) and looked for a recall initiated from 6 months before
+to 3 months after each flag.
+
+- **59.1% of unflagged code-months with 50+ reports already have a recall in that window.** Recalls cluster in a
+  few large codes, so this base rate is high.
+- **Against each code's own unflagged months, flags are only 3–6 points higher:** new events 61.8% vs. 55.5%,
+  mixed 60.3% vs. 55.6%, batch filings 53.1% vs. 50.3%.
+- **Among flags with a recall in the window, 72–76% have the recall at or before the flagged month.** Chance alone
+  gives 70%, because 7 of the window's 10 months are at or before the flag.
+
+A fair test needs a match on firm and recall class (the openFDA enforcement file has the class
+[@fda2026enforcement]) and a longer window. The KPO wave, for example, came 10–31 months after its recall, outside
+our window.
+
+## Limitations
+
+- **We count reports, not events.** The proposal planned to dedupe on event before counting. The detector counts
+  reports, and the narrative-share rule catches duplicates only when they share one text. The FRN wave shows how far
+  this can go: one narrative repeated 640,832 times.
+- **Long waves enter their own baseline.** The baseline is the median of the previous 24 months. After about 12
+  months of a sustained rise, the rise becomes the baseline and later months stop flagging. The 18 flagged KPO
+  months are a lower bound on how long that wave lasted (@fig-kpo).
+- **The event-date check cannot score recent flags.** The event-month series ends in October 2025, 12 months
+  before the last receipt month, because late reports have not arrived yet. Flags from February 2026 on cannot
+  match an event-date spike at all, so the 68% and 10% above both count them as misses. If we leave out the 2026
+  flags (163 new events, 178 batch filings) and assume none of them matched, the rates are about 76% and 11%. The
+  classes separate a little more, not less.
+- **2026 text is incomplete.** openFDA is still adding narrative text to July–October 2026 reports. The later API
+  check found unchanged monthly receipt totals and more narrative text. Event dates can still be missing or
+  invalid. The template share in each month is calculated among reports with usable narratives, so a later
+  snapshot could change template-based classifications.
+- **No rates.** MAUDE has no count of devices in use, so a spike is a change in reporting, not in the rate of harm.
+
+::: {.content-visible when-format="html"}
+::: {.callout-note .takeaway title="For a safety team"}
+Split every spike by event timing before acting on it. A month where most reports describe events more than 90
+days old, or share one narrative, is more likely a filing wave than new harm. Check the same code's event-month
+series: 68% of new-event flags have a matching event-date spike, against 10% of batch filings.
+:::
+:::
+
+# Is the harm in the text? A severity classifier {#sec-severity .story .story-2}
+
+A safety team cannot read every report, so it needs a way to put the most severe reports first. The event type that
+the filer chose is one guide, but it is not always reliable (@sec-malfunction-review). We asked whether the
+narrative text alone can tell a Death or Injury report from a Malfunction report.
+
+## Method
+
+The label is the filer's event type: Death or Injury (1) against Malfunction (0). We dropped other and blank types.
+We trained a logistic regression model in Spark MLlib [@meng2016mllib] on three sets of features:
+
+- **Text only:** the cleaned event narrative, split into words, with common stop words removed, then counted (words
+  in at least 20 reports; 48,559 terms) and weighted with TF-IDF.
+- **Structured only:** product code, device class, medical specialty and report source, one-hot encoded.
+- **Text + structured:** both.
+
+We left out three fields that almost give the label away: the adverse-event flag, patient outcomes and patient
+problems. Each model used an L2 penalty of 0.001 and up to 100 iterations.
+
+We split the data by time, as a safety team would use the model: train on reports received in 2019–2023
+(10,205,330 reports) and test on 2024–2025 (5,514,415 reports, including 28,533 deaths). We used every report, with
+no sampling. The full run took 42.8 minutes on one master and three workers. Always predicting Malfunction would
+score 58.3% accuracy, so we report precision, recall and, most importantly, death recall: the share of death
+reports the model puts in the Death or Injury class.
+
+::: {.content-visible when-format="html"}
+::: {.column-margin .definition}
+**Death recall.** Of the test reports filed as deaths, the share the model places in the Death or Injury class.
+A triage model that misses deaths fails at its main job, whatever its accuracy.
+:::
+:::
+
+## Results
+
+The narrative carries the signal (@tbl-severity; @fig-death-recall). The text model reaches an AUC-PR of 0.983 and
+finds 90.4% of deaths (25,794 of 28,533). Device fields alone find only 31.4%. Adding device fields to the text
+lowered death recall to 71.9%. All three fits stopped at the 100-iteration limit, and the combined model scored
+higher (0.984 AUC-PR) on a 10% sample, so it is probably under-fit at full size rather than truly worse.
+
+| Model | AUC-PR | AUC-PR, unseen text | Precision | Recall | Death recall | Death recall, unseen manufacturers |
+|:---|---:|---:|---:|---:|---:|---:|
+| Text only | 0.983 | 0.973 | 0.952 | 0.949 | 0.904 | 0.846 |
+| Structured only | 0.940 | 0.882 | 0.933 | 0.786 | 0.314 | 0.222 |
+| Text and structured | 0.974 | 0.955 | 0.952 | 0.921 | 0.719 | 0.731 |
+
+: Severity models on the 2024–2025 test set (5,514,415 reports, including 28,533 Death reports). {#tbl-severity}
+
+{{< embed notebooks/03-severity-classifier.ipynb#fig-death-recall >}}
+
+**Is the model only memorizing templates?** Copied narratives make a model look better than it is, because a test
+report may repeat a training text word for word. We checked this in two ways. First, 76% of test reports
+(4,192,907) have a narrative that never appears in training. On them the text model still finds 90.5% of deaths,
+and its AUC-PR is 0.973. Second, 8.2% of test reports come from manufacturers with no reports in training. That
+group is 90% Death or Injury, so AUC-PR is not a fair comparison there; death recall is 84.6% (274 of 324). Results
+for 2024 and 2025 are almost the same (90.5% and 90.3% death recall).
+
+**What the model learned.** The strongest Death or Injury terms describe failed implants and their treatment:
+dental implants that did not fuse to bone, devices that were removed, infection and hospital stays (@tbl-terms).
+The strongest Malfunction terms are *involvement*, *harm* and *injury*. They come from template sentences in the
+narratives, such as "no patient involvement" and "no harm reported." Our stop-word list removes *no*, so the model
+learns these words as signs of a Malfunction report.
+
+| Death or Injury terms | Malfunction terms |
+|:---|:---|
+| osseointegrate, osseointegration, dental, explanted, experienced, failed, infection, implant, hospitalized, revision | involvement, harm, injury, impact |
+
+: Selected high-weight terms from the full-split text model. {#tbl-terms}
+
+**Copies carry both labels.** In the training data, 5,870,490 reports use a narrative that appears more than once.
+7,272 of those repeated texts appear under both labels, and they cover 2,787,644 reports. The same words are filed
+as a Malfunction in one report and as an Injury in another, which limits how well any model can match the labels.
+
+## Malfunction reports that read like injuries {#sec-malfunction-review}
+
+When the text model disagrees with the filer, who is right? On the full test set, 110,413 of 3,212,353 Malfunction
+reports (3.4%) score as Death or Injury. To look at them, we exported flagged reports from a 10% sample of the same
+split, where the rate is 3.5% (11,202 of 320,798). The flags are concentrated (@tbl-codes). One automated insulin
+dosing code (OZP) holds 22% of them. The highest rates are for implanted heart and nerve devices, such as temporary
+heart pumps (21.8%), spinal cord stimulators (16.0%) and implantable defibrillators (15.7%). Glucose monitors have
+the lowest rate among large codes (0.13%).
+
+| Code | Device | Malfunction reports | Flagged | Rate |
+|:---|:---|---:|---:|---:|
+| OZP | Automated insulin dosing system | 24,809 | 2,453 | 9.9% |
+| QFG | Alternate controller enabled insulin pump | 53,747 | 583 | 1.1% |
+| LWS | Implantable cardioverter defibrillator | 2,127 | 334 | 15.7% |
+| NVN | Drug-eluting pacemaker electrode | 1,925 | 278 | 14.4% |
+| LGW | Spinal cord stimulator | 1,628 | 260 | 16.0% |
+| OZD | Temporary left-heart support pump | 1,103 | 241 | 21.8% |
+
+: Selected product codes in the 10% sample of 2024–2025 Malfunction reports. {#tbl-codes}
+
+We read 100 flagged reports in two batches of 50: a random sample of flags, and a sample from the 200 top-scoring
+flags. For each report we recorded whether it describes patient harm (serious or minor), an extra procedure with no
+stated injury, no effect on the patient, or is unclear. An AI assistant (Claude) drafted a label for each report,
+and a reviewer from our team read every report and confirmed or changed the label (the reviewer agreed with 84% and
+82% of the drafts). Harm that the report blames on something other than the device counts as no effect.
+
+| Finding | Random flags | Top-scoring flags |
+|:---|---:|---:|
+| Model score | 0.50–1.00 (median 0.77) | 0.9999 and up |
+| Describes patient harm | 27 (54%, 95% CI 40–67%) | 28 (56%, 95% CI 42–69%) |
+| Serious harm | 6 (12%, 95% CI 6–24%) | 20 (40%, 95% CI 28–54%) |
+| Extra procedure, no stated injury | 10 | 10 |
+| No patient effect | 8 | 7 |
+| Unclear | 5 | 5 |
+
+: Manual review of 100 flagged Malfunction reports, 50 per group. Intervals use Wilson's method [@wilson1927]. {#tbl-review}
+
+{{< embed notebooks/03-severity-classifier.ipynb#fig-review >}}
+
+About half of the flagged Malfunction reports describe patient harm in both batches (54% and 56%), and about three
+quarters describe harm or an extra procedure (@tbl-review). Minor harm is mostly high blood sugar handled at home.
+Serious harm includes diabetic ketoacidosis needing a hospital stay, arteries torn during catheter procedures,
+heart block that needed a permanent pacemaker, and a death after a balloon burst during a valve procedure. The
+top-scoring flags are not more likely to describe harm, but serious harm is three times as common among them (40%
+against 12%, Fisher's exact test, *p* = .003; @fig-review). Among the flagged narratives reviewed, score-based
+prioritization surfaced a higher share of serious harm. The sample does not establish a severity ranking across all
+reports and cannot measure harm in unflagged reports.
+
+Applying the random group's Wilson interval to the 110,413 full-run flags gives a conditional projection of about
+45,000–74,000 reports describing harm. This assumes the harm share in the separate 10% sample run transfers to the
+full-run flags. These are candidates for review, not proven mistakes: a Malfunction report may mention a minor
+injury and still follow the reporting rules.
+
+::: {.content-visible when-format="html"}
+::: {.callout-note .takeaway title="For a safety team"}
+Triage with the narrative, not the event type alone. The text model finds 90% of deaths where device fields find
+31%. Among Malfunction reports it flags, about half describe patient harm, and the top-scoring flags describe
+serious harm three times as often as random ones, so read those first.
+:::
+:::
+
+# Have we seen this before? Similar-report search {#sec-retrieval .story .story-3}
+
+When a new report arrives, a reviewer wants to know whether something like it has happened before: the same
+failure, on the same or another device, from the same or another company. We built a search index of past
+narratives and compared three ways to find the five most similar past reports.
+
+## Method
+
+**Preparing the text (Spark).** Stage 06 cleans each narrative (it removes redaction marks and extra spaces),
+hashes the cleaned text (SHA-256) and keeps one copy of each distinct text. Across all 26.8 million reports,
+26,235,689 have a usable narrative, and they reduce to 14,644,674 distinct texts. We split them by time: texts first
+received in 1991–2023 form the corpus of past reports (10,651,668 texts), and texts first received in 2024–2026 are
+held-out queries (3,993,006 texts). No query text appears in the corpus. The run took 18.6 minutes on four workers.
+
+**Three search methods.**
+
+- **Vector search:** each text is turned into a 384-number vector with the BAAI/bge-small-en-v1.5 embedding model
+  [@baai2023bge; @xiao2023cpack] and stored in a LanceDB index [@lancedb2026]. The nearest vectors are the texts the
+  embedding model ranks as most similar.
+- **BM25 keyword search** [@robertson2009bm25] on the same texts: it ranks texts that share rare words with the
+  query.
+- **Random:** five texts drawn at random, 20 times per query, as a baseline.
+
+**Two indexes.** Because embedding is slow (@sec-pipeline), we could not embed the whole corpus. The pilot index
+holds 5,000 texts from three related cardiac codes (DTB, LWS and NVN, 2019–2023). The all-code index holds 50,000
+texts across 46,378 product code–year groups, about one text per group: 0.47% of the corpus.
+
+**Measure.** We have no human judgments of similarity, so we use the coded product problems that come with each
+report. Hit@5 is the share of queries for which at least one of the top five results shares a coded problem with
+the query. We excluded the three catch-all labels observed in the data: "Adverse Event Without Identified Device or
+Use Problem," "Appropriate Device Problem Term/Code Not Available," and "Insufficient Device Problem Information."
+Queries without any remaining label were unscored. Hit@5 measures overlap in problem codes, not clinical similarity.
+
+::: {.content-visible when-format="html"}
+::: {.column-margin .definition}
+**Hit@5.** The share of queries for which at least one of the five results shares a coded product problem with the
+query. Random draws set the floor: 7.0% on the all-code index.
+:::
+:::
+
+## Results
+
+Both search methods outperformed random retrieval on the evaluated index (@tbl-hit, @fig-hit5). On the all-code
+index, with one query from each of the 2,827 product codes that have 2024–2026 reports (2,114 with a usable label),
+vector search scores 47.6% and BM25 46.9%, against 7.0% for random. The paired comparison was inconclusive on this
+evaluation (McNemar's test, χ²(1) = 0.49, *p* = .49). The test did not establish equivalence. A smaller run with
+1,000 queries gave the same picture.
+
+| Run | Index | Queries (eligible) | Vector | BM25 | Random |
+|:---|:---|---:|---:|---:|---:|
+| Pilot | 5,000 texts, DTB/LWS/NVN | 200 (165) | 92.1% | 93.3% | 50.3% |
+| All codes | 50,000 texts | 1,000 (786) | 49.7% | 48.2% | 7.8% |
+| All codes | 50,000 texts | 2,827 (2,114) | 47.6% | 46.9% | 7.0% |
+
+: Hit@5 by index and method. The 1,000-query run covered the first 1,000 codes alphabetically. {#tbl-hit}
+
+{{< embed notebooks/04-similar-report-search.ipynb#fig-hit5 >}}
+
+The pilot scores are much higher (92–93%), but the pilot is an easy task: its three codes share many problem labels,
+so even random search scores 50%. The all-code index is harder because it holds only about one text per code and
+year, so a query often has few close neighbors in the index.
+
+**Why keyword search keeps up.** The two methods usually agree on which queries produce a hit (@tbl-agreement). They
+agree on 81% of queries, and on average they share 1.35 of their five results. When they disagree, each wins about
+as often as the other (208 against 194 queries). Results that share a problem code with the query also share more
+words with it: the average word overlap is 0.27 against 0.18 for vector search, and 0.29 against 0.20 for BM25.
+Reporters often write the problem in plain words (e.g., "broke" and "false negative"), which keyword search matches
+directly. Near-copies of the query (word overlap of 0.5 or more) explain only about one hit in ten.
+
+| | BM25 hit | BM25 miss |
+|:---|---:|---:|
+| Vector hit | 798 (37.7%) | 208 (9.8%) |
+| Vector miss | 194 (9.2%) | 914 (43.2%) |
+
+: Agreement between vector and BM25 for the 2,114 eligible all-code queries. {#tbl-agreement}
+
+**Matches across companies.** Search is most useful when it finds a similar problem in another company's device. For
+about a third of queries, a matching report comes from a different manufacturer (32.9% for vector search, 31.4% for
+BM25). BM25 leans more on a company's own wording: 26% of its results with a known manufacturer come from the
+query's manufacturer, against 22% for vector search.
+
+**An example.** A 2024 report described a laboratory blood-bank analyzer whose antibody test missed antibodies
+(false negatives). All five of the nearest past reports were also coded "false negative." (The example is
+paraphrased; we do not reproduce report text.)
+
+**What this means.** For this index and query sample, BM25 achieved similar Hit@5 and avoided the cost of embedding:
+it needs no embedding step, which would take about 11 days for the full corpus on one t3.large. A larger index,
+better embedding models and human judgments of similarity are needed before choosing a method for real use.
+
+::: {.content-visible when-format="html"}
+::: {.callout-note .takeaway title="For a safety team"}
+Start with BM25 keyword search over deduplicated narratives: on this index it matched vector search without the
+11-day embedding bill. Look past the reporting company. About a third of queries found a matching report from a
+different manufacturer.
+:::
+:::
+
+# Discussion: what a safety team should do {#sec-discussion}
+
+Our results point to five practical changes for a team that watches device reports.
+
+1. **Alert on event dates and the share of old reports, not on receipt counts.** 53% of the spikes we flagged
+   vanish when only recent events are counted, and 60% of reports in flagged months describe old or undated events
+   (@sec-spikes). A spike alert should show how many of the reports are about recent events.
+2. **Group repeated narratives for analysis and preserve receipt totals.** About half of all narratives are copies
+   (@sec-eda), and the same copied text is filed under both Malfunction and Injury (@sec-severity). Track the
+   repetition of each template in the report counts and deduplicate cleaned texts in the search index.
+3. **Triage with the narrative.** The text model finds 90% of deaths, while device fields find 31%
+   (@sec-severity). Among Malfunction reports, the model's top flags describe serious harm three times as often as
+   random flags. The review supports using the score to prioritize flagged narratives; performance across the
+   entire queue remains unmeasured.
+4. **Search for precedent across every manufacturer.** For about a third of queries, a matching past report came
+   from a different company (@sec-retrieval). Keyword search is a cheap place to start.
+5. **Expect the text to arrive late.** In our copy of the data, 34% of reports received in July–October 2026 had
+   no narrative yet (@sec-limits). Text-based tools should be rerun once the text arrives.
+
+**Questions MAUDE cannot answer.** Our results show patterns and timing, not causes. MAUDE does not say what
+triggers a late-filing wave: a recall follow-up, a complaint backlog, an audit or a lawsuit could all produce one.
+It does not say why copied narratives rose from about 20% to more than half of reports, or whether manufacturers
+apply the Malfunction and Injury labels the same way. Answering these needs data from outside MAUDE, and we do not
+claim to know the reasons.
+
+# Limitations {#sec-limits}
+
+**Reports are not events, and there are no rates.** `event_key` is blank in every report, so we could not merge
+several reports about one event. MAUDE has no count of devices in use, so a change in reports is a change in
+reporting, not in the rate of harm. The flattened table also does not keep the summary-report fields, so a summary
+report that covers many events counts as one report.
+
+**Spikes.** Counts use the date FDA received the report. The detector's baseline is the median of the previous 24
+months, so a long wave becomes part of its own baseline after about a year and stops flagging. Our event-month
+series ends in October 2025 to allow for late reporting. The three-month lookback makes flags from February 2026
+onward ineligible for an event-date match. Recalls are matched by product code only, in a window from 6 months
+before to 3 months after a flag, which is too coarse to test whether spikes come before recalls. The spike section
+(@sec-spikes) gives details.
+
+**Severity.** The label is the filer's event type, which is itself noisy: the same template text appears under both
+labels. The combined text and device-field model stopped at its iteration limit and is probably under-fit. The
+manual review covers 100 reports, and one reviewer made every final call, starting from labels drafted by an AI
+assistant. A second, independent reviewer would make it stronger.
+
+**Retrieval.** Hit@5 measures shared problem codes, not clinical similarity, and problem codes are broad. The
+all-code index holds 0.47% of the corpus, about one text per code and year, so the absolute scores say more about
+the index size than about the methods.
+
+**Other data limits.** Device fields describe only the first device listed in a report (0.15% of reports list more
+than one). Manufacturer names are not merged across spellings. openFDA lists the medical specialty as "Unknown" for
+24% of reports.
+
+**The 2026 narrative gap.** In our copy of the data, 508,179 reports received in July–October 2026 (34%) had no
+event narrative, against at most 680 a year in 2011–2025. Almost all of them (99%) were Malfunction reports from
+manufacturers. The live openFDA service showed the same report counts about a week later, but with more of the text
+filled in: July's share without text fell from 10.4% to 1.4% (@fig-text-gap). The text arrives after the report.
+The monthly receipt totals matched in the two snapshots. Event-date coverage remains incomplete and
+narrative-based results for July–October 2026 are partial.
+
+{{< embed notebooks/01-reporting-landscape.ipynb#fig-text-gap >}}
+
+**Cost.** AWS cost is estimated from instance hours at the public price, not from a bill.
+
+# Conclusion and future work {#sec-conclusion}
+
+We processed all 26.8 million FDA device adverse event reports with Spark on small AWS machines and asked three
+questions a safety team asks. The answers share one lesson: a spike in reports is not always a spike in harm, and
+the harm is in the text, if you read it before you count it.
+
+Of the receipt-month flags, 53% did not recur when the screen counted only recent events. The detector classified
+43.8% of all flags as batch filings and 9.4% as unclear. The narrative text finds 90% of deaths, far more than
+device fields, and it points to Malfunction reports that describe serious harm. Keyword and vector search achieved
+similar Hit@5 in the 50,000-text index evaluation. Across all three, copied template text is a large part of the
+data and has to be handled first.
+
+**Future work.**
+
+- Match recalls by firm and recall class, with longer time windows, to test whether spikes come before recalls.
+- Recount 2026 once openFDA fills in the missing narratives.
+- Add a second, independent reviewer for the severity labels and review more reports.
+- Embed more of the corpus by running the embedding model inside Spark across workers.
+- Train the combined text and device-field model with more iterations.
+
+# Data and code availability {#sec-availability}
+
+**Data.** The reports are public: openFDA publishes the MAUDE device adverse event files with no login or key
+[@fda2026event]. Our snapshot was taken on November 17, 2026, and covers reports received through October 2026.
+
+**Frozen results.** Every figure in this report is drawn from small aggregate tables (counts and rates, about
+0.5 MB of CSV in all) that were computed from the full Spark runs and then frozen. The four notebooks linked under
+the figures rebuild every figure from those tables alone, without AWS. No report text is included; examples in this
+report are paraphrased.
+
+**Code.** The pipeline is a set of numbered scripts (Appendix A). Each reads from and writes to S3, or to a local
+folder for small tests, skips finished work and can be run again safely.
+
+::: {.content-visible when-format="html"}
+The frozen tables can be downloaded directly: [spike flags](frozen/spike_flags.csv) (all 3,935),
+[monthly counts by event timing](frozen/code_month_timing.csv) for the codes discussed here,
+[reports per month](frozen/monthly_reports.csv), [field completeness](frozen/completeness_by_year.csv), and the
+[README](frozen/README.md) that describes every table.
+:::
+
+```{=typst}
+#pagebreak()
+```
+
+```{=typst}
+#set par(first-line-indent: 0pt, hanging-indent: 0.5in)
+```
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=typst}
+#pagebreak()
+```
+
+```{=typst}
+#set par(first-line-indent: (amount: 0.5in, all: true), hanging-indent: 0pt)
+```
+
+# Appendix A`#linebreak()`{=typst}`:&nbsp;`{=html}Reproducibility {.unnumbered #sec-appendix}
+
+All code is in the project repository. Each stage is a numbered script that reads from and writes to S3 (or a local
+folder for small tests), skips finished work and can be run again safely.
+
+| Script | Role |
+|:---|:---|
+| `01_stage_raw.py` | Store bulk downloads as gzipped JSON Lines |
+| `02_flatten_parquet.py` | Flatten reports into Parquet |
+| `03_eda.py` | Explore a quarter or year |
+| `04_eda_aggregates.py` | Produce 25 full-history summary tables |
+| `05_eda_review_checks.py` | Run additional data-quality checks |
+| `06_embed_candidates.py` | Clean and deduplicate corpus and query texts |
+| `07_embed_index.py` | Embed and index historical narratives |
+| `08_eval_retrieval.py` | Compare vector, BM25, and random retrieval |
+| `08b_retrieval_examples.py` | Measure paired agreement and word overlap |
+| `09_severity_classifier.py` | Fit severity models and export review flags |
+| `10_spike_detector.py` | Screen and classify spikes |
+
+: Pipeline scripts in repository order. {#tbl-scripts}
+
+The report itself is a Quarto manuscript. `report/scripts/freeze_tables.py` builds the frozen aggregate tables from
+the full runs, and the four notebooks in `report/notebooks/` draw every figure from those tables. The web page and
+the PDF render from the same source.
+
+```{=typst}
+#pagebreak()
+```
+
+# Appendix B`#linebreak()`{=typst}`:&nbsp;`{=html}Field Completeness {.unnumbered #sec-appendix-b}
+
+{{< embed notebooks/01-reporting-landscape.ipynb#fig-completeness >}}
+
+```{=typst}
+#pagebreak()
+```
+
+# Appendix C`#linebreak()`{=typst}`:&nbsp;`{=html}Team Work and AI Use {.unnumbered #sec-appendix-c}
+
+All four team members worked together on every part of the project. AI assistants (Claude) helped write code,
+documentation and parts of this report, and drafted the first labels in the severity review. A team reviewer
+confirmed or changed every manual-review label. The main results in this revision were checked against the
+committed run snapshots.

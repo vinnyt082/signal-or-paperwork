@@ -1,0 +1,10 @@
+run,index,queries,eligible,method,hit_at_5
+Pilot,"5,000 texts, 3 cardiac codes",200,165,vector,0.9212
+Pilot,"5,000 texts, 3 cardiac codes",200,165,bm25,0.9333
+Pilot,"5,000 texts, 3 cardiac codes",200,165,random,0.5027
+"All codes, 1,000 queries","50,000 texts",1000,786,vector,0.4975
+"All codes, 1,000 queries","50,000 texts",1000,786,bm25,0.4822
+"All codes, 1,000 queries","50,000 texts",1000,786,random,0.0784
+"All codes, 2,827 queries","50,000 texts",2827,2114,vector,0.4759
+"All codes, 2,827 queries","50,000 texts",2827,2114,bm25,0.4693
+"All codes, 2,827 queries","50,000 texts",2827,2114,random,0.07
